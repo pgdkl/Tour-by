@@ -7,13 +7,21 @@
 
 class User{
 
-    private $dbHost     = "mysql.cs.mun.ca";
-    private $dbUsername = "cs3715w17_aw7464";
-    private $dbPassword = '$ZRc#33b';
-    private $dbName     = "cs3715w17_aw7464";
+    private $db;
+    private $dbHost;
+    private $dbUsername;
+    private $dbPassword;
+    private $dbName;
     private $userTbl    = "users";
 
     public function __construct(){
+        // Database settings come from the environment so credentials are not
+        // stored in the repository. The defaults match config.php.
+        $this->dbHost     = getenv('TOURBY_DB_HOST') ?: 'localhost';
+        $this->dbUsername = getenv('TOURBY_DB_USER') ?: 'root';
+        $this->dbPassword = getenv('TOURBY_DB_PASSWORD') ?: '';
+        $this->dbName     = getenv('TOURBY_DB_NAME') ?: 'db_weguide';
+
         if(!isset($this->db)){
             // Connect to the database
             $conn = new mysqli($this->dbHost, $this->dbUsername, $this->dbPassword, $this->dbName);
