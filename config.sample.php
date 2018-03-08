@@ -15,4 +15,5 @@ $db = new mysqli($dbhost, $dbuser, $dbpass, $dbname);
 if ($db->connect_errno > 0) {
     die('Unable to establish database connection :' . $db->connect_error);
 }
+$db->set_charset('utf8mb4');
 ?>
