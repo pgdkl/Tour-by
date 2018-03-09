@@ -63,6 +63,10 @@ class User{
         }
 
         $result = $this->db->query($sql);
+        if(!$result){
+            return false;
+        }
+        $data = array();
 
         if(array_key_exists("return_type",$conditions) && $conditions['return_type'] != 'all'){
             switch($conditions['return_type']){
