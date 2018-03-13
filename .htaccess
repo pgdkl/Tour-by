@@ -1,0 +1,14 @@
+# Disable directory listings
+Options -Indexes
+
+# Basic security headers for Apache deployments
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Never serve database dumps, documentation sources or office documents
+<FilesMatch "\.(sql|md|docx)$">
+    Require all denied
+</FilesMatch>
