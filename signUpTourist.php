@@ -1,11 +1,8 @@
 <?php
-session_start();
-$sessData = !empty($_SESSION['sessData'])?$_SESSION['sessData']:'';
-if(!empty($sessData['status']['msg'])){
-    $statusMsg = $sessData['status']['msg'];
-    $statusMsgType = $sessData['status']['type'];
-    unset($_SESSION['sessData']['status']);
-}
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+
+$flash = take_flash();
 ?>
 <!DOCTYPE html>
 <html>
@@ -22,7 +19,9 @@ if(!empty($sessData['status']['msg'])){
 <h3 style="color:white;text-align:center">Fill in the form below to meet the best guides in St. John's!</h3>
 	<div class="regloginContainer">
 		<h2>Enter your information</h2>
-		<?php echo !empty($statusMsg)?'<p class="'.$statusMsgType.'">'.$statusMsg.'</p>':''; ?>
+		<?php if ($flash): ?>
+			<p class="<?php echo e(status_class($flash['type'])); ?>"><?php echo e($flash['msg']); ?></p>
+		<?php endif; ?>
 		<div class="regisFrm">
 			<form action="touristAccount.php" method="post">
 				<input type="text" name="first_name" placeholder="Enter First name..." required=""><br><br>
