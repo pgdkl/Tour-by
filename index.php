@@ -8,16 +8,16 @@ if (is_logged_in()) {
 $flash = take_flash();
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Tour'by </title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tour'by | Login</title>
   <link rel="stylesheet" href="css/login.css" type="text/css" media="all" />
-
 </head>
 <body>
   <div class="header">
-    <img src = "css/img/logowhite.png" />
-
+    <img src="css/img/logowhite.png" alt="Tour'by logo" />
   </div>
   <div class="loginContainer">
     <h2>Login</h2>
@@ -26,14 +26,16 @@ $flash = take_flash();
     <?php endif; ?>
     <div class="regisFrm">
       <form action="touristAccount.php" method="post">
-        <input type="email" name="email" placeholder="Enter e-mail..." required=""><br><br>
-        <input type="password" name="password" placeholder="Enter password..." required=""><br><br>
+        <label class="sr-only" for="email">Email address</label>
+        <input type="email" name="email" id="email" placeholder="Enter e-mail..." autocomplete="email" required=""><br><br>
+        <label class="sr-only" for="password">Password</label>
+        <input type="password" name="password" id="password" placeholder="Enter password..." autocomplete="current-password" required=""><br><br>
 
         <input type="submit" name="loginSubmit" value="Login">
-        <p>New to Tour'by?</p>
-        <input type="button" value="Sign up as tourist" onclick="location.href='signUpTourist.php';">
-        <input type="button" value="Sign up as guide" onclick="location.href='signUpGuide.php';">
       </form>
+      <p>New to Tour'by?</p>
+      <input type="button" value="Sign up as tourist" onclick="location.href='signUpTourist.php';">
+      <input type="button" value="Sign up as guide" onclick="location.href='signUpGuide.php';">
     </div>
   </div>
   <footer id="footer">
