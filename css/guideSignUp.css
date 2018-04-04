@@ -86,3 +86,64 @@ body {
       background-color: #9999ff;
       font-weight: bolder;
     }
+
+/* Visually hidden text that remains available to screen readers */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Keyboard focus indicator */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid #ffd54f;
+    outline-offset: 2px;
+}
+
+.form-hint {
+    font-size: 0.9rem;
+    font-weight: normal;
+    line-height: 1.4;
+    margin: 0.5rem 0;
+}
+
+.form-hint a {
+    color: #ffd54f;
+    text-decoration: underline;
+}
+
+.choice-group {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1rem;
+    text-align: left;
+    font-weight: normal;
+}
+
+.choice-group legend {
+    font-weight: bold;
+    margin-bottom: 0.35rem;
+}
+
+.choice-group label {
+    display: inline-block;
+    margin-right: 1rem;
+    font-weight: normal;
+}
+
+/* Allow the panel to grow with labels and grouped choices */
+.regloginContainer {
+    height: auto;
+    min-height: 680px;
+    padding-bottom: 20px;
+}
