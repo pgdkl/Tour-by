@@ -147,3 +147,27 @@ select:focus-visible {
     min-height: 680px;
     padding-bottom: 20px;
 }
+
+/* Status messages */
+.success,
+.error {
+    padding: 0.65rem 0.9rem;
+    margin: 0.5rem 0 1rem;
+    border-radius: 6px;
+    border-left: 5px solid;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    font-weight: bold;
+    color: #1f2933;
+    text-align: left;
+}
+
+.success {
+    background-color: #e6f4ea;
+    border-left-color: #2e7d32;
+}
+
+.error {
+    background-color: #fdecea;
+    border-left-color: #c62828;
+}
