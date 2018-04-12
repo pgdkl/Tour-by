@@ -171,3 +171,32 @@ select:focus-visible {
     background-color: #fdecea;
     border-left-color: #c62828;
 }
+
+@media (max-width: 520px) {
+    .loginContainer,
+    .regloginContainer {
+        width: auto;
+        max-width: 92%;
+        height: auto;
+        margin: 40px auto;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .loginContainer input[type="email"],
+    .loginContainer input[type="password"],
+    .loginContainer input[type="button"],
+    .regloginContainer input[type="text"],
+    .regloginContainer input[type="email"],
+    .regloginContainer input[type="password"],
+    .regloginContainer input[type="number"],
+    .regloginContainer textarea {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #footer {
+        position: static;
+        margin-top: 2rem;
+    }
+}
