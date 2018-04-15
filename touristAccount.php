@@ -1,57 +1,66 @@
 <?php
 //start session
-session_start();
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
 //load and initialize user class
-include 'user.php';
+require_once __DIR__ . '/user.php';
 $user = new User();
-if(isset($_POST['signupSubmit'])){
-	//check whether user details are empty
-    if(!empty($_POST['first_name']) && !empty($_POST['last_name']) && !empty($_POST['email']) && !empty($_POST['password']) && !empty($_POST['confirm_password'])){
-		//password and confirm password comparison
-        if($_POST['password'] !== $_POST['confirm_password']){
-            $sessData['status']['type'] = 'error';
-            $sessData['status']['msg'] = 'Passwords do no match!';
-        }else{
-			//check whether user exists in the database
-            $prevCon['where'] = array('email'=>$_POST['email']);
-            $prevCon['return_type'] = 'count';
-            $prevUser = $user->getRows($prevCon);
-            if($prevUser > 0){
-                $sessData['status']['type'] = 'error';
-                $sessData['status']['msg'] = 'Email already exists!';
-            }else{
-				//insert user data in the database
-                $userData = array(
-                    'first_name' => $_POST['first_name'],
-                    'last_name' => $_POST['last_name'],
-                    'email' => $_POST['email'],
-                    'password' => md5($_POST['password']),
-                    'type' => "tourist"
-                );
-                $insert = $user->insert($userData);
-				//set status based on data insert
-                if($insert){
-                    $sessData['status']['type'] = 'success';
-                    $sessData['status']['msg'] = 'You have registered successfully!';
-                }else{
-                    $sessData['status']['type'] = 'error';
-                    $sessData['status']['msg'] = 'Some problem occurred, please try again.';
-                }
-            }
-        }
-    }else{
+if (isset($_POST['signupSubmit'])) {
+    $firstName = isset($_POST['first_name']) ? trim($_POST['first_name']) : '';
+    $lastName = isset($_POST['last_name']) ? trim($_POST['last_name']) : '';
+    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
+    $password = isset($_POST['password']) ? $_POST['password'] : '';
+    $confirmPassword = isset($_POST['confirm_password']) ? $_POST['confirm_password'] : '';
+
+    if ($firstName === '' || $lastName === '' || $email === '' || $password === '' || $confirmPassword === '') {
         $sessData['status']['type'] = 'error';
         $sessData['status']['msg'] = 'Please fill all the fields.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $sessData['status']['type'] = 'error';
+        $sessData['status']['msg'] = 'Please enter a valid email address.';
+    } elseif (strlen($password) < 8) {
+        $sessData['status']['type'] = 'error';
+        $sessData['status']['msg'] = 'Password must be at least 8 characters long.';
+    } elseif ($password !== $confirmPassword) {
+        $sessData['status']['type'] = 'error';
+        $sessData['status']['msg'] = 'Passwords do not match!';
+    } else {
+        //check whether user exists in the database
+        $prevCon['where'] = array('email' => $email);
+        $prevCon['return_type'] = 'count';
+        $prevUser = $user->getRows($prevCon);
+        if ($prevUser > 0) {
+            $sessData['status']['type'] = 'error';
+            $sessData['status']['msg'] = 'Email already exists!';
+        } else {
+            //insert user data in the database
+            $userData = array(
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'email' => $email,
+                'password' => md5($password),
+                'type' => "tourist"
+            );
+            $insert = $user->insert($userData);
+            //set status based on data insert
+            if ($insert) {
+                $sessData['status']['type'] = 'success';
+                $sessData['status']['msg'] = 'You have registered successfully!';
+            } else {
+                $sessData['status']['type'] = 'error';
+                $sessData['status']['msg'] = 'Some problem occurred, please try again.';
+            }
+        }
     }
-	//store signup status into the session
+    //store signup status into the session
     $_SESSION['sessData'] = $sessData;
-    $redirectURL = ($sessData['status']['type'] == 'success')?'index.php':'signUpTourist.php';
-	//redirect to the home/registration page
-    header("Location:".$redirectURL);
-}elseif(isset($_POST['loginSubmit'])){
-	//check whether login details are empty
-    if(!empty($_POST['email']) && !empty($_POST['password'])){
-		//get user data from user class
+    $redirectURL = ($sessData['status']['type'] == 'success') ? 'index.php' : 'signUpTourist.php';
+    //redirect to the home/registration page
+    redirect($redirectURL);
+} elseif (isset($_POST['loginSubmit'])) {
+    //check whether login details are empty
+    if (!empty($_POST['email']) && !empty($_POST['password'])) {
+        //get user data from user class
         $conditions['where'] = array(
             'email' => $_POST['email'],
             'password' => md5($_POST['password']),
@@ -59,36 +68,36 @@ if(isset($_POST['signupSubmit'])){
         );
         $conditions['return_type'] = 'single';
         $userData = $user->getRows($conditions);
-		//set user data and status based on login credentials
-        if($userData){
+        //set user data and status based on login credentials
+        if ($userData) {
             $sessData['userLoggedIn'] = TRUE;
             $sessData['userID'] = $userData['id'];
             $sessData['status']['type'] = 'success';
-            $sessData['status']['msg'] = 'Welcome '.$userData['first_name'].'!';
-        }else{
+            $sessData['status']['msg'] = 'Welcome ' . $userData['first_name'] . '!';
+        } else {
             $sessData['status']['type'] = 'error';
             $sessData['status']['msg'] = 'Wrong email or password, please try again.';
         }
-    }else{
+    } else {
         $sessData['status']['type'] = 'error';
         $sessData['status']['msg'] = 'Enter email and password.';
     }
-	//store login status into the session
+    //store login status into the session
     $_SESSION['sessData'] = $sessData;
-    $_SESSION['uemail']=$_POST['email'];
-	//redirect to the home page
-    header("Location:index.php");
-}elseif(!empty($_REQUEST['logoutSubmit'])){
-	//remove session data
+    $_SESSION['uemail'] = $_POST['email'];
+    //redirect to the home page
+    redirect('index.php');
+} elseif (!empty($_REQUEST['logoutSubmit'])) {
+    //remove session data
     unset($_SESSION['sessData']);
     session_destroy();
-	//store logout status into the ession
+    //store logout status into the ession
     $sessData['status']['type'] = 'success';
     $sessData['status']['msg'] = 'You have logout successfully from your account.';
     $_SESSION['sessData'] = $sessData;
-	//redirect to the home page
-    header("Location:index.php");
-}else{
-	//redirect to the home page
-    header("Location:index.php");
+    //redirect to the home page
+    redirect('index.php');
+} else {
+    //redirect to the home page
+    redirect('index.php');
 }
