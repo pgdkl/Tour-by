@@ -2,6 +2,7 @@
 //start session
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/places.php';
 //load and initialize user class
 require_once __DIR__ . '/user.php';
 $user = new User();
@@ -12,6 +13,13 @@ if (isset($_POST['signupSubmit'])) {
     $password = isset($_POST['password']) ? $_POST['password'] : '';
     $confirmPassword = isset($_POST['confirm_password']) ? $_POST['confirm_password'] : '';
     $description = isset($_POST['description']) ? trim($_POST['description']) : '';
+    $selectedPlaces = isset($_POST['sp']) && is_array($_POST['sp']) ? $_POST['sp'] : array();
+    $validPlaces = array();
+    foreach ($selectedPlaces as $place) {
+        if (is_valid_place($place)) {
+            $validPlaces[] = $place;
+        }
+    }
 
     if ($firstName === '' || $lastName === '' || $email === '' || $password === '' || $confirmPassword === '' || $description === '') {
         $sessData['status']['type'] = 'error';
@@ -25,6 +33,9 @@ if (isset($_POST['signupSubmit'])) {
     } elseif ($password !== $confirmPassword) {
         $sessData['status']['type'] = 'error';
         $sessData['status']['msg'] = 'Passwords do not match!';
+    } elseif (empty($validPlaces)) {
+        $sessData['status']['type'] = 'error';
+        $sessData['status']['msg'] = 'Please select at least one place you can serve.';
     } else {
         //check whether user exists in the database
         $prevCon['where'] = array('email' => $email);
@@ -39,8 +50,6 @@ if (isset($_POST['signupSubmit'])) {
             $dest_file = $dest_folder . basename($_FILES["photo"]["name"]);
             $uploadOk = 1;
             $img_type = pathinfo($dest_file, PATHINFO_EXTENSION);
-            $erv = $_POST['sp'];
-            $served;
 
             $check = getimagesize($_FILES["photo"]["tmp_name"]);
             if ($check !== false) {
@@ -77,11 +86,7 @@ if (isset($_POST['signupSubmit'])) {
                     echo "Sorry, there was an error uploading your file.";
                 }
             }
-            if (count($erv) > 1) {
-                $served = implode(',', $_POST['sp']);
-            } else {
-                $served = $erv[0];
-            }
+            $served = implode(',', $validPlaces);
             $userData = array(
                 'first_name' => $firstName,
                 'last_name' => $lastName,
@@ -101,15 +106,12 @@ if (isset($_POST['signupSubmit'])) {
             if ($insert) {
                 echo $insert;
                 include 'config.php';
-                if (is_array($erv) || is_object($erv)) {
-                    foreach ($erv as $value) {
-
-                        echo 'here';
-                        $qu = "insert into servedplaces(id, place) values(" . $insert . ",'" . $value . "')";
-                        if ($db->query($qu) == FALSE) {
-                            die($db->error);
-                        };
-                    }
+                foreach ($validPlaces as $value) {
+                    echo 'here';
+                    $qu = "insert into servedplaces(id, place) values(" . $insert . ",'" . $value . "')";
+                    if ($db->query($qu) == FALSE) {
+                        die($db->error);
+                    };
                 }
 
                 $sessData['status']['type'] = 'success';
