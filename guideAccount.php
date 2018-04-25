@@ -13,6 +13,9 @@ if (isset($_POST['signupSubmit'])) {
     $password = isset($_POST['password']) ? $_POST['password'] : '';
     $confirmPassword = isset($_POST['confirm_password']) ? $_POST['confirm_password'] : '';
     $description = isset($_POST['description']) ? trim($_POST['description']) : '';
+    $languages = isset($_POST['languages']) ? trim($_POST['languages']) : '';
+    $rate = isset($_POST['rate']) ? trim($_POST['rate']) : '';
+    $ownsCar = isset($_POST['car']) ? $_POST['car'] : '';
     $selectedPlaces = isset($_POST['sp']) && is_array($_POST['sp']) ? $_POST['sp'] : array();
     $validPlaces = array();
     foreach ($selectedPlaces as $place) {
@@ -33,6 +36,12 @@ if (isset($_POST['signupSubmit'])) {
     } elseif ($password !== $confirmPassword) {
         $sessData['status']['type'] = 'error';
         $sessData['status']['msg'] = 'Passwords do not match!';
+    } elseif ($rate === '' || !is_numeric($rate) || (float)$rate < 0) {
+        $sessData['status']['type'] = 'error';
+        $sessData['status']['msg'] = 'Please enter a valid rate (0 or greater).';
+    } elseif ($ownsCar !== 'true' && $ownsCar !== 'false') {
+        $sessData['status']['type'] = 'error';
+        $sessData['status']['msg'] = 'Please tell us whether you own a car.';
     } elseif (empty($validPlaces)) {
         $sessData['status']['type'] = 'error';
         $sessData['status']['msg'] = 'Please select at least one place you can serve.';
@@ -45,80 +54,69 @@ if (isset($_POST['signupSubmit'])) {
             $sessData['status']['type'] = 'error';
             $sessData['status']['msg'] = 'Email already exists!';
         } else {
-            //insert user data in the database
-            $dest_folder = "img/";
-            $dest_file = $dest_folder . basename($_FILES["photo"]["name"]);
-            $uploadOk = 1;
-            $img_type = pathinfo($dest_file, PATHINFO_EXTENSION);
-
-            $check = getimagesize($_FILES["photo"]["tmp_name"]);
-            if ($check !== false) {
-                echo "File is an image - " . $check["mime"] . ".";
-                $uploadOk = 1;
+            //validate the uploaded profile photo
+            $uploadError = '';
+            $photoName = '';
+            if (!isset($_FILES['photo']) || $_FILES['photo']['error'] !== UPLOAD_ERR_OK) {
+                $uploadError = 'Please choose a profile photo to upload.';
             } else {
-                echo "File is not an image.";
-                $uploadOk = 0;
-            }
-            // Check if file already exists
-            if (file_exists($dest_file)) {
-                echo "Sorry, file already exists.";
-                $uploadOk = 0;
-            }
-            // Check file size
-            if ($_FILES["photo"]["size"] > 5000000) {
-                echo "Sorry, your file is too large.";
-                $uploadOk = 0;
-            }
-            // Allow certain file formats
-            if ($img_type != "jpg" && $img_type != "png" && $img_type != "jpeg"
-            ) {
-                echo "Sorry, only JPG, JPEG, PNG & GIF files are allowed.";
-                $uploadOk = 0;
-            }
-            // Check if $uploadOk is set to 0 by an error
-            if ($uploadOk == 0) {
-                echo "Sorry, your file was not uploaded.";
-                // if everything is ok, try to upload file
-            } else {
-                if (move_uploaded_file($_FILES["photo"]["tmp_name"], $dest_file)) {
-                    echo "The file " . basename($_FILES["photo"]["name"]) . " has been uploaded.";
-                } else {
-                    echo "Sorry, there was an error uploading your file.";
+                $tmpName = $_FILES['photo']['tmp_name'];
+                $photoName = basename($_FILES['photo']['name']);
+                $imgType = strtolower(pathinfo($photoName, PATHINFO_EXTENSION));
+                $check = @getimagesize($tmpName);
+                if ($check === false) {
+                    $uploadError = 'File is not an image.';
+                } elseif ($_FILES['photo']['size'] > 5000000) {
+                    $uploadError = 'Sorry, your file is too large.';
+                } elseif (!in_array($imgType, array('jpg', 'jpeg', 'png'), true)) {
+                    $uploadError = 'Sorry, only JPG, JPEG & PNG files are allowed.';
+                } elseif (file_exists('img/' . $photoName)) {
+                    $uploadError = 'Sorry, a file with that name already exists.';
                 }
             }
-            $served = implode(',', $validPlaces);
-            $userData = array(
-                'first_name' => $firstName,
-                'last_name' => $lastName,
-                'email' => $email,
-                'password' => md5($password),
-                'rate' => $_POST['rate'],
-                'owns_car' => $_POST['car'],
-                'description' => $description,
-                'languages' => $_POST['languages'],
-                'picURL' => ($_FILES['photo']['name']),
-                'served_places' => $served,
-                'type' => "guide"
-            );
-            $insert = $user->insert($userData);
 
-            //set status based on data insert
-            if ($insert) {
-                echo $insert;
-                include 'config.php';
-                foreach ($validPlaces as $value) {
-                    echo 'here';
-                    $qu = "insert into servedplaces(id, place) values(" . $insert . ",'" . $value . "')";
-                    if ($db->query($qu) == FALSE) {
-                        die($db->error);
-                    };
-                }
-
-                $sessData['status']['type'] = 'success';
-                $sessData['status']['msg'] = 'You have registered successfully!';
-            } else {
+            if ($uploadError !== '') {
                 $sessData['status']['type'] = 'error';
-                $sessData['status']['msg'] = 'Some problem occurred, please try again.';
+                $sessData['status']['msg'] = $uploadError;
+            } else {
+                $destFile = 'img/' . $photoName;
+                if (!move_uploaded_file($tmpName, $destFile)) {
+                    $sessData['status']['type'] = 'error';
+                    $sessData['status']['msg'] = 'Sorry, there was an error uploading your file.';
+                } else {
+                    $served = implode(',', $validPlaces);
+                    $userData = array(
+                        'first_name' => $firstName,
+                        'last_name' => $lastName,
+                        'email' => $email,
+                        'password' => md5($password),
+                        'rate' => $rate,
+                        'owns_car' => $ownsCar,
+                        'description' => $description,
+                        'languages' => $languages,
+                        'picURL' => $photoName,
+                        'served_places' => $served,
+                        'type' => "guide"
+                    );
+                    $insert = $user->insert($userData);
+
+                    //set status based on data insert
+                    if ($insert) {
+                        require_once __DIR__ . '/config.php';
+                        foreach ($validPlaces as $value) {
+                            $qu = "insert into servedplaces(id, place) values(" . $insert . ",'" . $value . "')";
+                            if ($db->query($qu) == FALSE) {
+                                die($db->error);
+                            }
+                        }
+
+                        $sessData['status']['type'] = 'success';
+                        $sessData['status']['msg'] = 'You have registered successfully!';
+                    } else {
+                        $sessData['status']['type'] = 'error';
+                        $sessData['status']['msg'] = 'Some problem occurred, please try again.';
+                    }
+                }
             }
         }
     }
