@@ -61,8 +61,8 @@ if (isset($_POST['signupSubmit'])) {
                 $uploadError = 'Please choose a profile photo to upload.';
             } else {
                 $tmpName = $_FILES['photo']['tmp_name'];
-                $photoName = basename($_FILES['photo']['name']);
-                $imgType = strtolower(pathinfo($photoName, PATHINFO_EXTENSION));
+                $originalName = $_FILES['photo']['name'];
+                $imgType = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
                 $check = @getimagesize($tmpName);
                 if ($check === false) {
                     $uploadError = 'File is not an image.';
@@ -70,8 +70,9 @@ if (isset($_POST['signupSubmit'])) {
                     $uploadError = 'Sorry, your file is too large.';
                 } elseif (!in_array($imgType, array('jpg', 'jpeg', 'png'), true)) {
                     $uploadError = 'Sorry, only JPG, JPEG & PNG files are allowed.';
-                } elseif (file_exists('img/' . $photoName)) {
-                    $uploadError = 'Sorry, a file with that name already exists.';
+                } else {
+                    //store uploads under a generated name so they cannot collide
+                    $photoName = 'guide_' . uniqid() . '.' . $imgType;
                 }
             }
 
@@ -113,6 +114,7 @@ if (isset($_POST['signupSubmit'])) {
                         $sessData['status']['type'] = 'success';
                         $sessData['status']['msg'] = 'You have registered successfully!';
                     } else {
+                        @unlink($destFile);
                         $sessData['status']['type'] = 'error';
                         $sessData['status']['msg'] = 'Some problem occurred, please try again.';
                     }
