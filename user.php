@@ -4,6 +4,7 @@
  * This class is used for database related (connect fetch, and insert) operations
  * @author    Prasanga Dhakal
  */
+require_once __DIR__ . '/includes/db.php';
 
 class User{
 
@@ -42,14 +43,15 @@ class User{
         $sql = 'SELECT ';
         $sql .= array_key_exists("select",$conditions)?$conditions['select']:'*';
         $sql .= ' FROM '.$this->userTbl;
+
+        $params = array();
         if(array_key_exists("where",$conditions)){
-            $sql .= ' WHERE ';
-            $i = 0;
+            $clauses = array();
             foreach($conditions['where'] as $key => $value){
-                $pre = ($i > 0)?' AND ':'';
-                $sql .= $pre.$key." = '".$value."'";
-                $i++;
+                $clauses[] = $key.' = ?';
+                $params[] = $value;
             }
+            $sql .= ' WHERE '.implode(' AND ', $clauses);
         }
 
         if(array_key_exists("order_by",$conditions)){
@@ -57,33 +59,35 @@ class User{
         }
 
         if(array_key_exists("start",$conditions) && array_key_exists("limit",$conditions)){
-            $sql .= ' LIMIT '.$conditions['start'].','.$conditions['limit'];
+            $sql .= ' LIMIT ?, ?';
+            $params[] = (int)$conditions['start'];
+            $params[] = (int)$conditions['limit'];
         }elseif(!array_key_exists("start",$conditions) && array_key_exists("limit",$conditions)){
-            $sql .= ' LIMIT '.$conditions['limit'];
+            $sql .= ' LIMIT ?';
+            $params[] = (int)$conditions['limit'];
         }
 
-        $result = $this->db->query($sql);
-        if(!$result){
-            return false;
-        }
-        $data = array();
+        $data = '';
+        $returnType = (array_key_exists("return_type",$conditions) && $conditions['return_type'] != 'all')
+            ? $conditions['return_type'] : 'all';
 
-        if(array_key_exists("return_type",$conditions) && $conditions['return_type'] != 'all'){
-            switch($conditions['return_type']){
-                case 'count':
-                    $data = $result->num_rows;
-                    break;
-                case 'single':
-                    $data = $result->fetch_assoc();
-                    break;
-                default:
-                    $data = '';
+        if($returnType === 'count'){
+            $stmt = db_run_statement($this->db, $sql, $params);
+            if(!$stmt){
+                return false;
             }
-        }else{
-            if($result->num_rows > 0){
-                while($row = $result->fetch_assoc()){
-                    $data[] = $row;
-                }
+            $stmt->store_result();
+            $data = $stmt->num_rows;
+            $stmt->close();
+        }elseif($returnType === 'single'){
+            $rows = db_all($this->db, $sql, $params);
+            if($rows !== false && !empty($rows)){
+                $data = $rows[0];
+            }
+        }elseif($returnType === 'all'){
+            $rows = db_all($this->db, $sql, $params);
+            if($rows !== false){
+                $data = $rows;
             }
         }
         return !empty($data)?$data:false;
