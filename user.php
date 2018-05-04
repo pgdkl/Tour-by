@@ -100,19 +100,13 @@ class User{
      */
     public function insert($data){
         if(!empty($data) && is_array($data)){
-            $columns = '';
-            $values  = '';
-            $i = 0;
-
-            foreach($data as $key=>$val){
-                $pre = ($i > 0)?', ':'';
-                $columns .= $pre.$key;
-                $values  .= $pre."'".$val."'";
-                $i++;
+            $columns = array_keys($data);
+            $placeholders = implode(', ', array_fill(0, count($columns), '?'));
+            $sql = 'INSERT INTO '.$this->userTbl.' ('.implode(', ', $columns).') VALUES ('.$placeholders.')';
+            if(!db_exec($this->db, $sql, array_values($data))){
+                return false;
             }
-            $query = "INSERT INTO ".$this->userTbl." (".$columns.") VALUES (".$values.")";
-            $insert = $this->db->query($query);
-            return $insert?$this->db->insert_id:false;
+            return $this->db->insert_id;
         }else{
             return false;
         }
