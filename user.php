@@ -94,6 +94,45 @@ class User{
     }
 
     /*
+     * Find an active account by email address.
+     */
+    public function findByEmail($email){
+        $row = db_one($this->db, 'SELECT * FROM '.$this->userTbl.' WHERE email = ? AND status = 1 LIMIT 1', array($email));
+        return $row ? $row : false;
+    }
+
+    /*
+     * Replace the stored password hash for a user.
+     */
+    public function updatePasswordHash($id, $hash){
+        return db_exec($this->db, 'UPDATE '.$this->userTbl.' SET password = ? WHERE id = ?', array($hash, (int)$id));
+    }
+
+    /*
+     * Verify credentials and transparently upgrade legacy MD5 hashes.
+     * Returns the user row on success, or false when authentication fails.
+     */
+    public function authenticate($email, $password){
+        $user = $this->findByEmail($email);
+        if(!$user){
+            return false;
+        }
+        $stored = $user['password'];
+        $valid = password_verify($password, $stored);
+        $isLegacyMd5 = (strlen($stored) === 32 && ctype_xdigit($stored));
+        if(!$valid && $isLegacyMd5){
+            $valid = hash_equals(strtolower($stored), md5($password));
+        }
+        if(!$valid){
+            return false;
+        }
+        if($isLegacyMd5 || password_needs_rehash($stored, PASSWORD_DEFAULT)){
+            $this->updatePasswordHash($user['id'], password_hash($password, PASSWORD_DEFAULT));
+        }
+        return $user;
+    }
+
+    /*
      * Insert data into the database
      * @param string name of the table
      * @param array the data for inserting into the table
