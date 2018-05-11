@@ -38,7 +38,7 @@ if (isset($_POST['signupSubmit'])) {
                 'first_name' => $firstName,
                 'last_name' => $lastName,
                 'email' => $email,
-                'password' => md5($password),
+                'password' => password_hash($password, PASSWORD_DEFAULT),
                 'type' => "tourist"
             );
             $insert = $user->insert($userData);
