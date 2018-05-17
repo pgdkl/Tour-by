@@ -58,16 +58,12 @@ if (isset($_POST['signupSubmit'])) {
     //redirect to the home/registration page
     redirect($redirectURL);
 } elseif (isset($_POST['loginSubmit'])) {
+    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
+    $password = isset($_POST['password']) ? $_POST['password'] : '';
     //check whether login details are empty
-    if (!empty($_POST['email']) && !empty($_POST['password'])) {
-        //get user data from user class
-        $conditions['where'] = array(
-            'email' => $_POST['email'],
-            'password' => md5($_POST['password']),
-            'status' => '1'
-        );
-        $conditions['return_type'] = 'single';
-        $userData = $user->getRows($conditions);
+    if ($email !== '' && $password !== '') {
+        //verify credentials (legacy MD5 hashes are upgraded on success)
+        $userData = $user->authenticate($email, $password);
         //set user data and status based on login credentials
         if ($userData) {
             $sessData['userLoggedIn'] = TRUE;
@@ -84,7 +80,7 @@ if (isset($_POST['signupSubmit'])) {
     }
     //store login status into the session
     $_SESSION['sessData'] = $sessData;
-    $_SESSION['uemail'] = $_POST['email'];
+    $_SESSION['uemail'] = $email;
     //redirect to the home page
     redirect('index.php');
 } elseif (!empty($_REQUEST['logoutSubmit'])) {
