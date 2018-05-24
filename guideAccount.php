@@ -136,6 +136,7 @@ if (isset($_POST['signupSubmit'])) {
         $userData = $user->authenticate($email, $password);
         //set user data and status based on login credentials
         if ($userData) {
+            session_regenerate_id(true);
             $sessData['userLoggedIn'] = TRUE;
             $sessData['userID'] = $userData['id'];
             $sessData['status']['type'] = 'success';
