@@ -71,6 +71,7 @@ if (isset($_POST['signupSubmit'])) {
             $sessData['userID'] = $userData['id'];
             $sessData['status']['type'] = 'success';
             $sessData['status']['msg'] = 'Welcome ' . $userData['first_name'] . '!';
+            $_SESSION['uemail'] = $userData['email'];
         } else {
             $sessData['status']['type'] = 'error';
             $sessData['status']['msg'] = 'Wrong email or password, please try again.';
@@ -81,7 +82,6 @@ if (isset($_POST['signupSubmit'])) {
     }
     //store login status into the session
     $_SESSION['sessData'] = $sessData;
-    $_SESSION['uemail'] = $email;
     //redirect to the home page
     redirect('index.php');
 } elseif (!empty($_REQUEST['logoutSubmit'])) {
