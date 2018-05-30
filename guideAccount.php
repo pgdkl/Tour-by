@@ -3,6 +3,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/places.php';
+require_once __DIR__ . '/includes/db.php';
 //load and initialize user class
 require_once __DIR__ . '/user.php';
 $user = new User();
@@ -104,15 +105,21 @@ if (isset($_POST['signupSubmit'])) {
                     //set status based on data insert
                     if ($insert) {
                         require_once __DIR__ . '/config.php';
+                        $placesSaved = true;
                         foreach ($validPlaces as $value) {
-                            $qu = "insert into servedplaces(id, place) values(" . $insert . ",'" . $value . "')";
-                            if ($db->query($qu) == FALSE) {
-                                die($db->error);
+                            if (!db_exec($db, 'INSERT INTO servedplaces (id, place) VALUES (?, ?)', array((int)$insert, $value))) {
+                                $placesSaved = false;
+                                break;
                             }
                         }
 
-                        $sessData['status']['type'] = 'success';
-                        $sessData['status']['msg'] = 'You have registered successfully!';
+                        if ($placesSaved) {
+                            $sessData['status']['type'] = 'success';
+                            $sessData['status']['msg'] = 'You have registered successfully!';
+                        } else {
+                            $sessData['status']['type'] = 'error';
+                            $sessData['status']['msg'] = 'Your account was created, but we could not save your places. Please contact support.';
+                        }
                     } else {
                         @unlink($destFile);
                         $sessData['status']['type'] = 'error';
