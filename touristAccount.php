@@ -85,13 +85,22 @@ if (isset($_POST['signupSubmit'])) {
     //redirect to the home page
     redirect('index.php');
 } elseif (!empty($_REQUEST['logoutSubmit'])) {
-    //remove session data
-    unset($_SESSION['sessData']);
+    //remove session data and expire the session cookie
+    $_SESSION = array();
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+    }
     session_destroy();
-    //store logout status into the ession
-    $sessData['status']['type'] = 'success';
-    $sessData['status']['msg'] = 'You have logout successfully from your account.';
-    $_SESSION['sessData'] = $sessData;
+    //start a fresh session so the logout message can be shown on the login page
+    session_start();
+    session_regenerate_id(true);
+    $_SESSION['sessData'] = array(
+        'status' => array(
+            'type' => 'success',
+            'msg' => 'You have been logged out successfully.',
+        ),
+    );
     //redirect to the home page
     redirect('index.php');
 } else {
