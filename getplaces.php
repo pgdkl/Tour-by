@@ -1,30 +1,21 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: test
- * Date: 3/17/2017
- * Time: 5:22 PM
- */
-include 'header.php';
-session_start();
-if(empty($_SESSION['sessData'])){
-    $redirectURL="index.php";
-    header("Location:".$redirectURL);
-   }
-$sessData = !empty($_SESSION['sessData'])?$_SESSION['sessData']:'';
-if(!empty($sessData['status']['msg'])){
-    $statusMsg = $sessData['status']['msg'];
-    $statusMsgType = $sessData['status']['type'];
-    unset($_SESSION['sessData']['status']);
-}
-include 'user.php';
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+
+require_login();
+$flash = take_flash();
+
+require_once __DIR__ . '/user.php';
 $user = new User();
 $conditions['where'] = array(
-    'id' => $sessData['userID'],
+    'id' => current_user_id(),
 );
 $conditions['return_type'] = 'single';
 $userData = $user->getRows($conditions);
-
+if (!$userData) {
+    redirect('touristAccount.php?logoutSubmit=1');
+}
+include 'header.php';
 ?>
 <!--custom css to override materialize css-->
 <style>
