@@ -45,7 +45,7 @@ include'navbar.php'
     <div class="section no-pad-bot">
         <div class="container">
             <br><br>
-            <h1 class="header center brown-text darken-3">Welcome, <?php echo $userData['first_name'].' '.$userData['last_name'];?></h1>
+            <h1 class="header center brown-text darken-3">Welcome, <?php echo e($userData['first_name'] . ' ' . $userData['last_name']); ?></h1>
             <div class="row center">
                 <h5 class="header col s12 light">Choose your destination from the list of destinations our guides
                     serve.</h5>
