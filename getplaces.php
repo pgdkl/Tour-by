@@ -40,6 +40,12 @@ include'navbar.php'
 ;?>
 <title>Tour'by, get your guide</title>
 
+<?php if ($flash): ?>
+    <div class="container">
+        <p class="<?php echo e(status_class($flash['type'])); ?>"><?php echo e($flash['msg']); ?></p>
+    </div>
+<?php endif; ?>
+
 <!--the parallax stuff for nice feel-->
 <div id="index-banner" class="parallax-container">
     <div class="section no-pad-bot">
