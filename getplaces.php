@@ -84,18 +84,16 @@ include'navbar.php'
                     <span class="card-title">Signal Hill</span>
                 </div>
                 <div class="card-content">
-                    <p>Signal Hill is a hill which overlooks the city of St. John's, Newfoundland and Labrador,
-                        Canada.Due to its strategic placement overlooking the harbour, fortifications have been built on
-                        the hill since the mid 17th century</p>
+                    <p>Signal Hill overlooks the city of St. John's, Newfoundland and Labrador. Due to its strategic
+                        placement overlooking the harbour, fortifications have been built on the hill since the mid
+                        17th century.</p>
                 </div>
                 <div class="card-reveal">
                     <span class="card-title grey-text text-darken-4">Signal Hill<i class="material-icons right">close</i></span>
-                    <p>
-                        Signal Hill
-                        Signal Hill is a hill which overlooks the city of St. John's, Newfoundland and Labrador, Canada.Due to its strategic placement overlooking the harbour, fortifications have been built on the hill since the mid 17th century.
-                        The final battle of the Seven Years' War in North America was fought in 1762 at the Battle of Signal Hill, in which the French surrendered St. John's to a British force under the command of Lt. Colonel William Amherst. Lt. Colonel Amherst renamed what was then known as "The Lookout" as "Signal Hill," because of the signalling that took place upon its summit from its flagmast. Flag communication between land and sea would take place there from the 17th century until 1960.During Signal Hill's first construction period in the late 18th century, Signal Hill was designated as the citadel for St. John's.
-
-                    </p>
+                    <p>Signal Hill overlooks St. John's and its harbour. The final battle of the Seven Years' War in
+                        North America was fought here in 1762, when the French surrendered St. John's to a British
+                        force under Lt. Colonel William Amherst. Flag communication between land and sea took place
+                        from its summit from the 17th century until 1960.</p>
                 </div>
                 <div class="card-action">
                     <a href="getguide.php?id=signalhill">Book a tour</a>
@@ -111,18 +109,13 @@ include'navbar.php'
                 </div>
                 <div class="card-content">
                     <p>Cape Spear, located on the Avalon Peninsula near St. John's, Newfoundland, is the easternmost
-                        point
-                        in Canada[1] (52�37'W), and North America, excluding Danish-controlled Greenland.</p>
+                        point in Canada (52°37′W) and in North America excluding Greenland.</p>
                 </div>
                 <div class="card-reveal">
                     <span class="card-title grey-text text-darken-4">Cape Spear<i class="material-icons right">close</i></span>
-                    <p>Cape Spear, located on the Avalon Peninsula near St. John's, Newfoundland, is the easternmost
-                        point
-                        in Canada[1] (52�37'W), and North America, excluding Danish-controlled Greenland.Cape Spear
-                        is
-                        within the municipal boundaries of the city of St. John's, located about 2 miles (3.2 km)
-                        from
-                        Blackhead, an amalgamated area of St. John's</p>
+<p>Cape Spear is the easternmost point in Canada (52°37′W) and in North America, excluding
+                        Danish-controlled Greenland. It lies within the municipal boundaries of St. John's, about
+                        2 miles (3.2 km) from Blackhead.</p>
                 </div>
                 <div class="card-action">
                     <a href="getguide.php?id=capespear">Book a tour</a>
@@ -135,21 +128,17 @@ include'navbar.php'
             <div class="card large">
                 <div class="card-image activator waves-effect waves-block waves-light">
                     <img class="activator" src="img/Johnson_Geo_Centre.jpg">
-                    <span class="card-title">Johnson Geo Center</span>
+                    <span class="card-title">Johnson Geo Centre</span>
                 </div>
                 <div class="card-content">
                     <p>The Johnson Geo Centre is a geological interpretation centre located on Signal Hill in St.
-                        John's,
-                        Newfoundland and Labrador, Canada.
-                    </p></div>
+                        John's, Newfoundland and Labrador, Canada.</p>
+                </div>
                 <div class="card-reveal">
-                    <span class="card-title grey-text text-darken-4">Johnson Geo Center<i class="material-icons right">close</i></span>
-                    <p>The Johnson Geo Centre is a geological interpretation centre located on Signal Hill in St.
-                        John's,
-                        Newfoundland and Labrador, Canada. Most of the centre is located underground, in an excavated
-                        glacial formation that shows the exposed bedrock of the hill. The museum is named for
-                        philanthropist
-                        Paul Johnson and opened in 2002.</p>
+<span class="card-title grey-text text-darken-4">Johnson Geo Centre<i class="material-icons right">close</i></span>
+                    <p>Most of the centre is underground, built into an excavated glacial formation that shows the
+                        exposed bedrock of the hill. The museum is named for philanthropist Paul Johnson and opened
+                        in 2002.</p>
                 </div>
                 <div class="card-action">
                     <a href="getguide.php?id=geo">Book a tour</a>
