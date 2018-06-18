@@ -65,7 +65,7 @@ include'navbar.php'
         </div>
     </div>
     <div class="parallax"><img style="-webkit-filter: blur(10px);" src="img/OI4JY30.jpg"
-                               alt="Unsplashed background img 1"></div>
+                               alt=""></div>
     <script>$(document).ready(function () {
             $('.button-collapse').sideNav();
             $('.parallax').parallax();
@@ -80,7 +80,7 @@ include'navbar.php'
         <div class="col s12 m4">
             <div class="card large">
                 <div class="card-image activator waves-effect waves-block waves-light">
-                    <img class="activator" src="img/Signal_Hill.jpg">
+                    <img class="activator" src="img/Signal_Hill.jpg" alt="Signal Hill overlooking St. John's">
                     <span class="card-title">Signal Hill</span>
                 </div>
                 <div class="card-content">
@@ -104,7 +104,7 @@ include'navbar.php'
         <div class="col s12 m4">
             <div class="card large">
                 <div class="card-image activator waves-effect waves-block waves-light">
-                    <img class="activator" src="img/capespear_full.jpg">
+                    <img class="activator" src="img/capespear_full.jpg" alt="Cape Spear coastline">
                     <span class="card-title">Cape Spear</span>
                 </div>
                 <div class="card-content">
@@ -127,7 +127,7 @@ include'navbar.php'
         <div class="col s12 m4">
             <div class="card large">
                 <div class="card-image activator waves-effect waves-block waves-light">
-                    <img class="activator" src="img/Johnson_Geo_Centre.jpg">
+                    <img class="activator" src="img/Johnson_Geo_Centre.jpg" alt="Johnson Geo Centre building">
                     <span class="card-title">Johnson Geo Centre</span>
                 </div>
                 <div class="card-content">
