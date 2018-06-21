@@ -17,21 +17,6 @@ if (!$userData) {
 }
 include 'header.php';
 ?>
-<!--custom css to override materialize css-->
-<style>
-    .parallax-container {
-        height: 600px;
-    }
-
-    html {
-        font-family: GillSans, Calibri, Trebuchet, sans-serif;
-    }
-
-    .brand-logo {
-        margin-top: auto;
-        padding-top: 30px;
-    }
-</style>
 
 <!--navbar-->
 

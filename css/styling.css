@@ -289,3 +289,17 @@ select:focus-visible {
     background-color: #fdecea;
     border-left-color: #c62828;
 }
+
+/* Dashboard page overrides */
+.parallax-container {
+    height: 600px;
+}
+
+html {
+    font-family: GillSans, Calibri, Trebuchet, sans-serif;
+}
+
+.brand-logo {
+    margin-top: auto;
+    padding-top: 30px;
+}
