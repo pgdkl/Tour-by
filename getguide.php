@@ -1,26 +1,27 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/places.php';
+
+require_login();
 include 'header.php';
-
 include 'navbar.php';
-include_once 'config.php';
-if(empty($_SESSION['sessData'])){
-    $redirectURL="index.php";
-    header("Location:".$redirectURL);
+require_once __DIR__ . '/config.php';
 
+$place = isset($_GET['id']) ? $_GET['id'] : '';
+if (!is_valid_place($place)) {
+    $place = '';
 }
+$_SESSION['uplace'] = $place;
 $sql = "SELECT id   FROM servedplaces  ";
-$_SESSION['uplace'] = $_GET['id'];
 
 //find out which place the tourist is searching
-if (isset($_GET['id'])) {
-    if ($_GET['id'] == 'geo') {
-        $sql = "SELECT id   FROM servedplaces where place='geo' ";
-    } else if ($_GET['id'] == 'signalhill') {
-        $sql = "SELECT id   FROM servedplaces where place='signalhill' ";
-    } else if ($_GET['id'] == 'capespear') {
-        $sql = "SELECT id   FROM servedplaces where place='capspear' ";
-    }
+if ($place === 'geo') {
+    $sql = "SELECT id   FROM servedplaces where place='geo' ";
+} else if ($place === 'signalhill') {
+    $sql = "SELECT id   FROM servedplaces where place='signalhill' ";
+} else if ($place === 'capespear') {
+    $sql = "SELECT id   FROM servedplaces where place='capspear' ";
 }
 //get the result from the query
 $result = $db->query($sql);
