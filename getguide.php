@@ -45,24 +45,21 @@ echo '<div class="container">
 //go through all the results and display them in the html
 foreach ($guides as $guide) {
     $id = (int)$guide['id'];
-    //get the picture url and description
-    $pic = "img/" . $guide['picURL'];
+    $fullname = $guide['first_name'] . ' ' . $guide['last_name'];
+    $pic = 'img/' . $guide['picURL'];
     $desc = $guide['description'];
-    $fullname = $guide['first_name']." ".$guide['last_name'];
-    $profileLink="getprofile.php?guide=".$id ."&pl=" . $place;
-    $hirename = "hireguide.php?guideId=" . $id . "&pl=" . $place;
+    $profileLink = 'getprofile.php?' . http_build_query(array('guide' => $id, 'pl' => $place));
+    $hireLink = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => $place));
     echo(
         '
-
-
       <tr>
           <td align="center">
-              <img height="100px" width="100px" src="' . $pic . '">
+              <img height="100px" width="100px" src="' . e($pic) . '">
           </td>
           <td align="center">
-              <p class="guidename"><h4><a href='.$profileLink.'>' . $fullname . '</a></h4></p>
-              <p class="description_guide">' . $desc . '</p>
-              <a class="button" href=' . $hirename . '>HIRE ME!</a>
+              <p class="guidename"><h4><a href="' . e($profileLink) . '">' . e($fullname) . '</a></h4></p>
+              <p class="description_guide">' . e($desc) . '</p>
+              <a class="button" href="' . e($hireLink) . '">HIRE ME!</a>
 
           </td>
       </tr>
