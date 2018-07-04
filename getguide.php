@@ -7,24 +7,15 @@ require_login();
 include 'header.php';
 include 'navbar.php';
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/includes/db.php';
 
 $place = isset($_GET['id']) ? $_GET['id'] : '';
 if (!is_valid_place($place)) {
     $place = '';
 }
 $_SESSION['uplace'] = $place;
-$sql = "SELECT id   FROM servedplaces  ";
+$search = isset($_GET['q']) ? trim($_GET['q']) : '';
 
-//find out which place the tourist is searching
-if ($place === 'geo') {
-    $sql = "SELECT id   FROM servedplaces where place='geo' ";
-} else if ($place === 'signalhill') {
-    $sql = "SELECT id   FROM servedplaces where place='signalhill' ";
-} else if ($place === 'capespear') {
-    $sql = "SELECT id   FROM servedplaces where place='capspear' ";
-}
-//fetch guides and their details in a single query
-require_once __DIR__ . '/includes/db.php';
 $sql = 'SELECT DISTINCT users.id, users.first_name, users.last_name, users.description, users.picURL
         FROM users';
 $params = array();
@@ -34,39 +25,52 @@ if ($place !== '') {
     $where[] = 'servedplaces.place = ?';
     $params[] = $place;
 }
+if ($search !== '') {
+    $where[] = "(users.first_name LIKE ? OR users.last_name LIKE ? OR CONCAT(users.first_name, ' ', users.last_name) LIKE ?)";
+    $like = '%' . $search . '%';
+    $params[] = $like;
+    $params[] = $like;
+    $params[] = $like;
+}
 $sql .= ' WHERE ' . implode(' AND ', $where) . ' ORDER BY users.first_name, users.last_name';
 $guides = db_all($db, $sql, $params);
 if ($guides === false) {
     $guides = array();
 }
-echo '<div class="container">
-<div class="row">
- <table class="table bordered"  border=1>';
-//go through all the results and display them in the html
-foreach ($guides as $guide) {
-    $id = (int)$guide['id'];
-    $fullname = $guide['first_name'] . ' ' . $guide['last_name'];
-    $pic = 'img/' . $guide['picURL'];
-    $desc = $guide['description'];
-    $profileLink = 'getprofile.php?' . http_build_query(array('guide' => $id, 'pl' => $place));
-    $hireLink = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => $place));
-    echo(
-        '
-      <tr>
-          <td align="center">
-              <img height="100px" width="100px" src="' . e($pic) . '">
-          </td>
-          <td align="center">
-              <p class="guidename"><h4><a href="' . e($profileLink) . '">' . e($fullname) . '</a></h4></p>
-              <p class="description_guide">' . e($desc) . '</p>
-              <a class="button" href="' . e($hireLink) . '">HIRE ME!</a>
-
-          </td>
-      </tr>
-      '
-    );
-}
-echo'</table>
-      </div>
-      </div>';
 ?>
+<div class="container">
+    <form class="guide-search" method="get" action="getguide.php">
+        <?php if ($place !== ''): ?>
+            <input type="hidden" name="id" value="<?php echo e($place); ?>">
+        <?php endif; ?>
+        <label class="sr-only" for="q">Search guides by name</label>
+        <input type="search" id="q" name="q" value="<?php echo e($search); ?>" placeholder="Search by name...">
+        <button type="submit" class="btn waves-effect waves-light teal">Search</button>
+    </form>
+    <div class="row">
+        <table class="table bordered" border="1">
+            <tbody>
+            <?php foreach ($guides as $guide): ?>
+                <?php
+                $id = (int)$guide['id'];
+                $fullname = $guide['first_name'] . ' ' . $guide['last_name'];
+                $pic = 'img/' . $guide['picURL'];
+                $desc = $guide['description'];
+                $profileLink = 'getprofile.php?' . http_build_query(array('guide' => $id, 'pl' => $place));
+                $hireLink = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => $place));
+                ?>
+                <tr>
+                    <td align="center">
+                        <img height="100" width="100" src="<?php echo e($pic); ?>">
+                    </td>
+                    <td align="center">
+                        <p class="guidename"><h4><a href="<?php echo e($profileLink); ?>"><?php echo e($fullname); ?></a></h4></p>
+                        <p class="description_guide"><?php echo e($desc); ?></p>
+                        <a class="button" href="<?php echo e($hireLink); ?>">HIRE ME!</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
