@@ -39,14 +39,18 @@ if ($guides === false) {
 }
 ?>
 <div class="container">
-    <form class="guide-search" method="get" action="getguide.php">
-        <?php if ($place !== ''): ?>
-            <input type="hidden" name="id" value="<?php echo e($place); ?>">
-        <?php endif; ?>
-        <label class="sr-only" for="q">Search guides by name</label>
-        <input type="search" id="q" name="q" value="<?php echo e($search); ?>" placeholder="Search by name...">
-        <button type="submit" class="btn waves-effect waves-light teal">Search</button>
-    </form>
+    <div class="guides-header">
+        <h1>Guides for <?php echo e($place !== '' ? place_label($place) : 'All destinations'); ?></h1>
+        <p class="guide-count"><?php echo count($guides); ?> guide<?php echo count($guides) === 1 ? '' : 's'; ?> found</p>
+        <form class="guide-search" method="get" action="getguide.php">
+            <?php if ($place !== ''): ?>
+                <input type="hidden" name="id" value="<?php echo e($place); ?>">
+            <?php endif; ?>
+            <label class="sr-only" for="q">Search guides by name</label>
+            <input type="search" id="q" name="q" value="<?php echo e($search); ?>" placeholder="Search by name...">
+            <button type="submit" class="btn waves-effect waves-light teal">Search</button>
+        </form>
+    </div>
     <div class="row">
         <table class="table bordered" border="1">
             <tbody>
