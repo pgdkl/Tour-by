@@ -51,6 +51,13 @@ if ($guides === false) {
             <button type="submit" class="btn waves-effect waves-light teal">Search</button>
         </form>
     </div>
+    <?php if (empty($guides)): ?>
+        <div class="empty-state">
+            <h4>No guides found</h4>
+            <p>No guides match your search right now. Try another name or destination.</p>
+            <a class="btn teal" href="getplaces.php">Back to destinations</a>
+        </div>
+    <?php else: ?>
     <div class="row">
         <table class="table bordered" border="1">
             <tbody>
@@ -77,4 +84,5 @@ if ($guides === false) {
             </tbody>
         </table>
     </div>
+    <?php endif; ?>
 </div>
