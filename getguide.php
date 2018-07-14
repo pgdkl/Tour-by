@@ -49,6 +49,9 @@ if ($guides === false) {
             <label class="sr-only" for="q">Search guides by name</label>
             <input type="search" id="q" name="q" value="<?php echo e($search); ?>" placeholder="Search by name...">
             <button type="submit" class="btn waves-effect waves-light teal">Search</button>
+            <?php if ($search !== ''): ?>
+                <a class="btn-flat" href="getguide.php<?php echo $place !== '' ? '?id=' . urlencode($place) : ''; ?>">Clear search</a>
+            <?php endif; ?>
         </form>
     </div>
     <?php if (empty($guides)): ?>
@@ -58,31 +61,37 @@ if ($guides === false) {
             <a class="btn teal" href="getplaces.php">Back to destinations</a>
         </div>
     <?php else: ?>
-    <div class="row">
-        <table class="table bordered" border="1">
-            <tbody>
-            <?php foreach ($guides as $guide): ?>
-                <?php
-                $id = (int)$guide['id'];
-                $fullname = $guide['first_name'] . ' ' . $guide['last_name'];
-                $pic = 'img/' . $guide['picURL'];
-                $desc = $guide['description'];
-                $profileLink = 'getprofile.php?' . http_build_query(array('guide' => $id, 'pl' => $place));
-                $hireLink = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => $place));
-                ?>
-                <tr>
-                    <td align="center">
-                        <img height="100" width="100" src="<?php echo e($pic); ?>">
-                    </td>
-                    <td align="center">
-                        <p class="guidename"><h4><a href="<?php echo e($profileLink); ?>"><?php echo e($fullname); ?></a></h4></p>
-                        <p class="description_guide"><?php echo e($desc); ?></p>
-                        <a class="button" href="<?php echo e($hireLink); ?>">HIRE ME!</a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
+        <div class="row">
+            <table class="table bordered guide-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Photo</th>
+                        <th scope="col">Guide</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($guides as $guide): ?>
+                    <?php
+                    $id = (int)$guide['id'];
+                    $fullname = $guide['first_name'] . ' ' . $guide['last_name'];
+                    $pic = 'img/' . $guide['picURL'];
+                    $desc = $guide['description'];
+                    $profileLink = 'getprofile.php?' . http_build_query(array('guide' => $id, 'pl' => $place));
+                    $hireLink = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => $place));
+                    ?>
+                    <tr>
+                        <td class="guide-photo" align="center">
+                            <img height="100" width="100" src="<?php echo e($pic); ?>" alt="Photo of <?php echo e($fullname); ?>">
+                        </td>
+                        <td align="center">
+                            <h4 class="guidename"><a href="<?php echo e($profileLink); ?>"><?php echo e($fullname); ?></a></h4>
+                            <p class="description_guide"><?php echo e($desc); ?></p>
+                            <a class="button" href="<?php echo e($hireLink); ?>">Hire me!</a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     <?php endif; ?>
 </div>
