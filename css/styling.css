@@ -303,3 +303,64 @@ html {
     margin-top: auto;
     padding-top: 30px;
 }
+
+/* Guide listing */
+.guides-header {
+    margin: 2rem 0 1rem;
+}
+
+.guides-header h1 {
+    margin: 0 0 0.25rem;
+    font-size: 2.4rem;
+}
+
+.guide-count {
+    margin: 0 0 1rem;
+    color: #555;
+}
+
+.guide-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.guide-search input[type="search"] {
+    flex: 1 1 240px;
+    width: auto;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.guide-table td {
+    padding: 1rem;
+}
+
+.guide-photo img {
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.guidename {
+    margin: 0 0 0.5rem;
+}
+
+.description_guide {
+    margin: 0 0 1rem;
+}
+
+.empty-state {
+    padding: 2.5rem 1.5rem;
+    margin: 2rem 0;
+    text-align: center;
+    background: #f5f7f7;
+    border: 1px dashed #b0bec5;
+    border-radius: 8px;
+}
+
+.empty-state h4 {
+    margin-top: 0;
+}
