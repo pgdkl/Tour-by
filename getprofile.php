@@ -1,24 +1,37 @@
 <?php
-session_start();
-$_SESSION['viewValue']=$_GET['guide'];
-$id=$_GET['guide'];
-$place=$_GET['pl'];
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/places.php';
+require_once __DIR__ . '/includes/db.php';
+
+require_login();
 include_once 'navbar.php';
-include 'config.php';
-$sql="select first_name, owns_car, last_name,rate,description,languages,picURL from users where id=".$_GET['guide'];
-$res=$db->query($sql);
-if ( $res=== FALSE) {// handle errors
-    echo "Error: " . $sql . "<br>" . $db->error;
+require_once __DIR__ . '/config.php';
+
+$id = isset($_GET['guide']) ? (int)$_GET['guide'] : 0;
+$place = isset($_GET['pl']) ? $_GET['pl'] : '';
+if (!is_valid_place($place)) {
+    $place = '';
 }
-$data = $res->fetch_assoc();
+$_SESSION['viewValue'] = $id;
+
+$data = db_one(
+    $db,
+    'SELECT first_name, owns_car, last_name, rate, description, languages, picURL FROM users WHERE id = ? AND type = ?',
+    array($id, 'guide')
+);
+if (!$data) {
+    http_response_code(404);
+    echo '<div class="container"><h1>Guide not found</h1><p>The guide you are looking for does not exist.</p><a class="btn teal" href="getplaces.php">Back to destinations</a></div>';
+    exit;
+}
 $pic = "img/" . $data['picURL'];
 $desc = $data['description'];
-$lang=$data['languages'];
-$rate=$data['rate'];
-$own=$data['owns_car'];
-$fullname = $data['first_name']." ".$data['last_name'];
-$hirename = "hireguide.php?guideId=" . $id . "&pl=" . $place;
-
+$lang = $data['languages'];
+$rate = $data['rate'];
+$own = $data['owns_car'];
+$fullname = $data['first_name'] . " " . $data['last_name'];
+$hirename = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => $place));
 ?>
 
 <title>Profile</title>
