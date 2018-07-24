@@ -39,39 +39,39 @@ $hirename = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => 
 <div class="container center">
     <div class="row teal lighten-2 z-depth-2">
     <figure class="card-profile-image">
-        <img src="<?php echo $pic?>" alt="profile image" class="circle z-depth-2 responsive-img activator">
+        <img src="<?php echo e($pic); ?>" alt="profile image" class="circle z-depth-2 responsive-img activator">
     </figure>
-        <h4 class="white-text" align="center"> <?php echo $fullname?></h4>
+        <h4 class="white-text" align="center"><?php echo e($fullname); ?></h4>
     </div>
-<a href="<?php echo $hirename?>" class="btn" align="center"> HIRE ME</a>
+<a href="<?php echo e($hirename); ?>" class="btn" align="center">HIRE ME</a>
 <div id="profile-page-content" class="row">
 
     <div id="profile-page-sidebar" class="col s12 m12">
         <div class="card light-blue">
             <div class="card-content white-text">
                 <span class="card-title">About Me!</span>
-                <p><?php echo $desc;?></p></div>
+                <p><?php echo e($desc); ?></p></div>
         </div>
 
         <ul id="profile-page-about-details" class="collection z-depth-1">
             <li class="collection-item">
                 <div class="row">
                     <div class="col s5 grey-text darken-1"><i class= "material-icons ">language</i>Language</div>
-                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo $lang;?></div>
+                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo e($lang); ?></div>
                 </div>
             </li>
 
             <li class="collection-item">
                 <div class="row">
                     <div class="col s5 grey-text darken-1"><i class="material-icons">directions_car</i> Own vehicle</div>
-                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo $own;?></div>
+                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo e($own); ?></div>
                 </div>
             </li>
 
             <li class="collection-item">
                 <div class="row">
                     <div class="col s5 grey-text darken-1"><i class="material-icons">monetization_on</i> Rate</div>
-                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo "$ ".$rate ." per trip";?></div>
+                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo e('$ ' . $rate . ' per trip'); ?></div>
                 </div>
             </li>
         </ul>
