@@ -32,6 +32,16 @@ $rate = $data['rate'];
 $own = $data['owns_car'];
 $fullname = $data['first_name'] . " " . $data['last_name'];
 $hirename = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => $place));
+
+$placeLabels = array();
+$servedRows = db_all($db, 'SELECT place FROM servedplaces WHERE id = ? ORDER BY place', array($id));
+if ($servedRows) {
+    foreach ($servedRows as $row) {
+        $placeLabels[] = place_label($row['place']);
+    }
+}
+$ownLabel = ($own === 'true') ? 'Yes' : (($own === 'false') ? 'No' : 'Not specified');
+$rateLabel = ($rate !== null && $rate !== '') ? '$' . number_format((float)$rate, 2) . ' per trip' : 'Not specified';
 ?>
 
 <title>Profile</title>
@@ -56,6 +66,13 @@ $hirename = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => 
         <ul id="profile-page-about-details" class="collection z-depth-1">
             <li class="collection-item">
                 <div class="row">
+                    <div class="col s5 grey-text darken-1"><i class="material-icons">place</i>Places served</div>
+                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo e(empty($placeLabels) ? 'Not specified' : implode(', ', $placeLabels)); ?></div>
+                </div>
+            </li>
+
+            <li class="collection-item">
+                <div class="row">
                     <div class="col s5 grey-text darken-1"><i class= "material-icons ">language</i>Language</div>
                     <div class="col s7 grey-text text-darken-4 right-align"><?php echo e($lang); ?></div>
                 </div>
@@ -64,14 +81,14 @@ $hirename = 'hireguide.php?' . http_build_query(array('guideId' => $id, 'pl' => 
             <li class="collection-item">
                 <div class="row">
                     <div class="col s5 grey-text darken-1"><i class="material-icons">directions_car</i> Own vehicle</div>
-                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo e($own); ?></div>
+                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo e($ownLabel); ?></div>
                 </div>
             </li>
 
             <li class="collection-item">
                 <div class="row">
                     <div class="col s5 grey-text darken-1"><i class="material-icons">monetization_on</i> Rate</div>
-                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo e('$ ' . $rate . ' per trip'); ?></div>
+                    <div class="col s7 grey-text text-darken-4 right-align"><?php echo e($rateLabel); ?></div>
                 </div>
             </li>
         </ul>
