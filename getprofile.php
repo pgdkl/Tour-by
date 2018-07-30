@@ -25,7 +25,7 @@ if (!$data) {
     echo '<div class="container"><h1>Guide not found</h1><p>The guide you are looking for does not exist.</p><a class="btn teal" href="getplaces.php">Back to destinations</a></div>';
     exit;
 }
-$pic = "img/" . $data['picURL'];
+$pic = !empty($data['picURL']) ? 'img/' . $data['picURL'] : 'img/logo.png';
 $desc = $data['description'];
 $lang = $data['languages'];
 $rate = $data['rate'];
@@ -49,7 +49,7 @@ $rateLabel = ($rate !== null && $rate !== '') ? '$' . number_format((float)$rate
 <div class="container center">
     <div class="row teal lighten-2 z-depth-2">
     <figure class="card-profile-image">
-        <img src="<?php echo e($pic); ?>" alt="profile image" class="circle z-depth-2 responsive-img activator">
+        <img src="<?php echo e($pic); ?>" alt="Profile photo of <?php echo e($fullname); ?>" class="circle z-depth-2 responsive-img activator">
     </figure>
         <h4 class="white-text" align="center"><?php echo e($fullname); ?></h4>
     </div>
