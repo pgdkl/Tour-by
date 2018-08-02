@@ -53,7 +53,7 @@ $rateLabel = ($rate !== null && $rate !== '') ? '$' . number_format((float)$rate
     </figure>
         <h4 class="white-text" align="center"><?php echo e($fullname); ?></h4>
     </div>
-<a href="<?php echo e($hirename); ?>" class="btn" align="center">HIRE ME</a>
+<a href="<?php echo e($hirename); ?>" class="btn profile-hire-btn">HIRE ME</a>
 <div id="profile-page-content" class="row">
 
     <div id="profile-page-sidebar" class="col s12 m12">
