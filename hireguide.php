@@ -1,23 +1,20 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: test
- * Date: 3/15/2017
- * Time: 10:05 PM
- */
-session_start();
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/places.php';
+
+require_login();
 include 'header.php';
-
 include 'navbar.php';
+require_once __DIR__ . '/config.php';
 
-$_SESSION['uid'] = 1;
-$_SESSION['uemail'];
-if ($_SESSION['uplace'] != $_GET['pl']) {
-    echo 'Your session has expired!';
+$s = $_SESSION['sessData'];
+$place = isset($_SESSION['uplace']) ? $_SESSION['uplace'] : '';
+$requestedPlace = isset($_GET['pl']) ? $_GET['pl'] : null;
+if (!is_valid_place($place) || $requestedPlace !== $place) {
+    echo '<div class="container"><p class="error">Your session has expired. Please choose a destination again.</p><a class="btn teal" href="getplaces.php">Back to destinations</a></div>';
     return;
 }
-$s = $_SESSION['sessData'];
-include 'config.php';
 $id;
 if (isset($_GET['guideId'])) {
     $id = $_GET['guideId'];
