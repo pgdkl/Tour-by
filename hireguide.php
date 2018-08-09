@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/places.php';
+require_once __DIR__ . '/includes/db.php';
 
 require_login();
 include 'header.php';
@@ -15,19 +16,15 @@ if (!is_valid_place($place) || $requestedPlace !== $place) {
     echo '<div class="container"><p class="error">Your session has expired. Please choose a destination again.</p><a class="btn teal" href="getplaces.php">Back to destinations</a></div>';
     return;
 }
-$id;
-if (isset($_GET['guideId'])) {
-    $id = $_GET['guideId'];
-    $qu = "select email from users where id=" . $id;
-    $res = $db->query($qu);
-    if (!$res) {
-        die(' There was an error with query' . $db->error);
-
-    }
-
-    $data = $res->fetch_assoc();
-    $email = $data['email'];
+$id = isset($_GET['guideId']) ? (int)$_GET['guideId'] : 0;
+$guide = db_one($db, 'SELECT email, first_name, last_name FROM users WHERE id = ? AND type = ?', array($id, 'guide'));
+if (!$guide) {
+    http_response_code(404);
+    echo '<div class="container"><h1>Guide not found</h1><p>The guide you are looking for does not exist.</p><a class="btn teal" href="getplaces.php">Back to destinations</a></div>';
+    return;
 }
+$email = $guide['email'];
+$guideName = trim($guide['first_name'] . ' ' . $guide['last_name']);
 if (isset($_POST['submit'])) {
     $dateProp = $_POST['propdate'];
     date_default_timezone_set('UTC');
