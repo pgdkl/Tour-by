@@ -33,8 +33,15 @@ if (isset($_POST['submit'])) {
     if (strtotime($dateProp) <= strtotime($date)) {
         echo "<p align='center' style='font-size:200%;color:red;'>Set a valid date</p>";
     } else {
-        $confirmationLink = "http://www.cs.mun.ca/~aw7464/project/confirmation.php?pl=" . $_SESSION['uplace'] . "&t=" . $s['userID']
-            . "&g=" . $id . "&bD=" . $dateProp;
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+        $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+        $confirmationLink = $scheme . '://' . $host . $basePath . '/confirmation.php?' . http_build_query(array(
+            'pl' => $place,
+            't' => $s['userID'],
+            'g' => $id,
+            'bD' => $dateProp,
+        ));
         $to = $email;
         $subject = "You have been booked.";
         $txt = "Hi,
