@@ -25,6 +25,11 @@ if (!$guide) {
 }
 $email = $guide['email'];
 $guideName = trim($guide['first_name'] . ' ' . $guide['last_name']);
+$minDate = gmdate('Y-m-d', strtotime('+1 day'));
+$proposedDate = '';
+$message = '';
+$errors = array();
+$sent = false;
 if (isset($_POST['submit'])) {
     $dateProp = $_POST['propdate'];
     date_default_timezone_set('UTC');
@@ -57,27 +62,27 @@ if (isset($_POST['submit'])) {
 
 }
 ?>
-<?php
-echo '
-
-<html>
-<head>
-</head>
-<body>
-<h1 align="center"> Contact the guide </h1>
 <div class="container">
-<div class="row">
-<form method="post" action="">
-    <p name="email">To: ' . $email . '</p>
-    <br/>
-    Propose a Date: <input type="date" name="propdate" ><br/>
-    <label for="message">Your message:</label><br/>
-    <textarea class="materialize-textarea"rows="50" cols="50" name="message"></textarea> <br/>
-    <br/>
-    <input  class="btn" type="submit" name="submit" value="Send">
-</form>
+    <h1>Contact the guide</h1>
+    <?php if ($sent): ?>
+        <p class="success">Your tour request has been sent to <?php echo e($guideName); ?>.</p>
+        <a class="btn teal" href="getplaces.php">Back to destinations</a>
+    <?php else: ?>
+        <?php if (!empty($errors)): ?>
+            <div class="error">
+                <?php foreach ($errors as $error): ?>
+                    <p><?php echo e($error); ?></p>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+        <p><strong>To:</strong> <?php echo e($guideName); ?> (<?php echo e($email); ?>)</p>
+        <p><strong>Destination:</strong> <?php echo e(place_label($place)); ?></p>
+        <form method="post" action="">
+            <label for="propdate">Propose a date</label>
+            <input type="date" id="propdate" name="propdate" min="<?php echo e($minDate); ?>" value="<?php echo e($proposedDate); ?>" required>
+            <label for="message">Your message</label>
+            <textarea class="materialize-textarea" id="message" name="message" rows="8" cols="50" maxlength="2000" required><?php echo e($message); ?></textarea>
+            <button class="btn" type="submit" name="submit" value="1">Send request</button>
+        </form>
+    <?php endif; ?>
 </div>
-</div>
-</body>
-</html>';
-?>
