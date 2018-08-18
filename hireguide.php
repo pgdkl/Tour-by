@@ -31,13 +31,22 @@ $message = '';
 $errors = array();
 $sent = false;
 if (isset($_POST['submit'])) {
-    $dateProp = $_POST['propdate'];
-    date_default_timezone_set('UTC');
-    $date = date('m/d/Y', time());
+    $proposedDate = isset($_POST['propdate']) ? trim($_POST['propdate']) : '';
+    $message = isset($_POST['message']) ? trim($_POST['message']) : '';
 
-    if (strtotime($dateProp) <= strtotime($date)) {
-        echo "<p align='center' style='font-size:200%;color:red;'>Set a valid date</p>";
-    } else {
+    $parsedDate = DateTime::createFromFormat('Y-m-d', $proposedDate);
+    if (!$parsedDate || $parsedDate->format('Y-m-d') !== $proposedDate) {
+        $errors[] = 'Please choose a valid date.';
+    } elseif ($proposedDate < $minDate) {
+        $errors[] = 'Please choose a date after today.';
+    }
+    if ($message === '') {
+        $errors[] = 'Please include a short message for your guide.';
+    } elseif (strlen($message) > 2000) {
+        $errors[] = 'Your message must be 2000 characters or fewer.';
+    }
+
+    if (empty($errors)) {
         $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
         $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
         $basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
@@ -45,21 +54,19 @@ if (isset($_POST['submit'])) {
             'pl' => $place,
             't' => $s['userID'],
             'g' => $id,
-            'bD' => $dateProp,
+            'bD' => $proposedDate,
         ));
         $to = $email;
         $subject = "You have been booked.";
-        $txt = "Hi,
-    You have been booked for a tour guide. Please view the following message from the tourist who booked you:
-    " . $_POST['message'] . "
-         To confirm this tour, please follow the following link.
-         " . $confirmationLink;;
-        $headers = "From:" . $_SESSION['uemail'];;
+        $txt = "Hi,\n"
+            . "You have been booked for a tour guide. Please view the following message from the tourist who booked you:\n"
+            . $message . "\n\n"
+            . "To confirm this tour, please follow the following link.\n"
+            . $confirmationLink;
+        $headers = "From: " . $_SESSION['uemail'];
         mail($to, $subject, $txt, $headers);
-        echo "<h1 align='center'> Your response has been successfully sent</h1>";
-        return;
+        $sent = true;
     }
-
 }
 ?>
 <div class="container">
