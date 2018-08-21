@@ -57,15 +57,23 @@ if (isset($_POST['submit'])) {
             'bD' => $proposedDate,
         ));
         $to = $email;
-        $subject = "You have been booked.";
-        $txt = "Hi,\n"
-            . "You have been booked for a tour guide. Please view the following message from the tourist who booked you:\n"
-            . $message . "\n\n"
-            . "To confirm this tour, please follow the following link.\n"
-            . $confirmationLink;
-        $headers = "From: " . $_SESSION['uemail'];
-        mail($to, $subject, $txt, $headers);
-        $sent = true;
+        $subject = "Tour'by: New tour request";
+        $txt = "Hi " . $guideName . ",\n\n"
+            . "A tourist would like to book you for a tour.\n\n"
+            . "Message:\n" . $message . "\n\n"
+            . "Proposed date: " . $proposedDate . "\n"
+            . "Destination: " . place_label($place) . "\n\n"
+            . "To accept or decline this request, open the following link:\n"
+            . $confirmationLink . "\n";
+        $fromEmail = !empty($_SESSION['uemail']) ? $_SESSION['uemail'] : 'no-reply@' . $host;
+        $headers = "From: Tour'by <" . $fromEmail . ">\r\n"
+            . "Reply-To: " . $fromEmail . "\r\n"
+            . "Content-Type: text/plain; charset=UTF-8\r\n";
+        if (@mail($to, $subject, $txt, $headers)) {
+            $sent = true;
+        } else {
+            $errors[] = 'Sorry, the request could not be sent right now. Please try again later.';
+        }
     }
 }
 ?>
