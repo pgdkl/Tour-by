@@ -1,55 +1,41 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: test
- * Date: 3/19/2017
- * Time: 6:31 PM
- */
-include 'config.php';
-include 'header.php';
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/places.php';
+require_once __DIR__ . '/includes/db.php';
 
-//retreive all the items from the post method
-$guideID = $_GET["g"];
-$touristID = $_GET['t'];
-$bookDate = $_GET['bD'];
-$sqlguide = "select first_name, last_name from users where (id=" . $guideID . ")";
-$sqltourist = "select first_name, last_name from users where (id=" . $touristID . ")";
+include 'header.php';
+require_once __DIR__ . '/config.php';
+
+$guideID = isset($_GET['g']) ? (int)$_GET['g'] : 0;
+$touristID = isset($_GET['t']) ? (int)$_GET['t'] : 0;
+$bookDate = isset($_GET['bD']) ? trim($_GET['bD']) : '';
+$place = isset($_GET['pl']) ? $_GET['pl'] : '';
+
+$parsedDate = DateTime::createFromFormat('Y-m-d', $bookDate);
+if ($guideID <= 0 || $touristID <= 0 || $guideID === $touristID || !$parsedDate || $parsedDate->format('Y-m-d') !== $bookDate || !is_valid_place($place)) {
+    http_response_code(400);
+    echo '<div class="container"><h1>Invalid request</h1><p>The booking link is incomplete or invalid.</p><a class="btn teal" href="getplaces.php">Back to destinations</a></div>';
+    exit;
+}
+
+$sqlguide = "select first_name, last_name, email from users where (id=" . $guideID . ")";
+$sqltourist = "select first_name, last_name, email from users where (id=" . $touristID . ")";
 $tguide = $db->query($sqlguide);
 $ttourist = $db->query($sqltourist);
-if (!$tguide||!$ttourist) {
-
+if (!$tguide || !$ttourist) {
     die(' There was an error with query' . $db->error);
-
 }
-
-
-$guide = ($tguide->fetch_assoc());
-$tourist = ($ttourist->fetch_assoc());
+$guide = $tguide->fetch_assoc();
+$tourist = $ttourist->fetch_assoc();
+if (!$guide || !$tourist) {
+    http_response_code(404);
+    echo '<div class="container"><h1>Booking not found</h1><p>We could not find the guide or tourist for this request.</p><a class="btn teal" href="getplaces.php">Back to destinations</a></div>';
+    exit;
+}
+$email = $tourist['email'];
+$gemail = $guide['email'];
 date_default_timezone_set('UTC');
-if (isset($_GET['t'])) {
-    $id = $_GET['t'];
-    $qu = "select email from users where id=" . $id;
-    $res = $db->query($qu);
-    if (!$res) {
-
-        die(' There was an error with query' . $db->error);
-
-    }
-    $data = $res->fetch_assoc();
-    $email = $data['email'];
-}
-if (isset($_GET['g'])) {
-    $id = $_GET['g'];
-    $qu = "select email from users where id=" . $id;
-    $res = $db->query($qu);
-    if (!$res) {
-
-        die(' There was an error with query' . $db->error);
-
-    }
-    $data = $res->fetch_assoc();
-    $gemail = $data['email'];
-}
 
 if (isset($_POST['submit'])) {
 if($_POST['offer']=='accept'){
