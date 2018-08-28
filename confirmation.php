@@ -19,20 +19,15 @@ if ($guideID <= 0 || $touristID <= 0 || $guideID === $touristID || !$parsedDate 
     exit;
 }
 
-$sqlguide = "select first_name, last_name, email from users where (id=" . $guideID . ")";
-$sqltourist = "select first_name, last_name, email from users where (id=" . $touristID . ")";
-$tguide = $db->query($sqlguide);
-$ttourist = $db->query($sqltourist);
-if (!$tguide || !$ttourist) {
-    die(' There was an error with query' . $db->error);
-}
-$guide = $tguide->fetch_assoc();
-$tourist = $ttourist->fetch_assoc();
+$guide = db_one($db, 'SELECT first_name, last_name, email FROM users WHERE id = ? AND type = ?', array($guideID, 'guide'));
+$tourist = db_one($db, 'SELECT first_name, last_name, email FROM users WHERE id = ? AND type = ?', array($touristID, 'tourist'));
 if (!$guide || !$tourist) {
     http_response_code(404);
     echo '<div class="container"><h1>Booking not found</h1><p>We could not find the guide or tourist for this request.</p><a class="btn teal" href="getplaces.php">Back to destinations</a></div>';
     exit;
 }
+$guideName = trim($guide['first_name'] . ' ' . $guide['last_name']);
+$touristName = trim($tourist['first_name'] . ' ' . $tourist['last_name']);
 $email = $tourist['email'];
 $gemail = $guide['email'];
 date_default_timezone_set('UTC');
