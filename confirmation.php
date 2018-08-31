@@ -32,29 +32,44 @@ $email = $tourist['email'];
 $gemail = $guide['email'];
 date_default_timezone_set('UTC');
 
+$responseMessage = '';
+$responseSent = false;
+$responseErrors = array();
+
 if (isset($_POST['submit'])) {
-if($_POST['offer']=='accept'){
-    $date_field         = date('Y-m-d',strtotime($_GET['bD']));
-    $qu = "insert into tours (touristId,guideId,tourDate,place) values(".$touristID.",".$guideID.","."'".$date_field."'".","."'".$_GET['pl']."' )" ;
-    $res = $db->query($qu);
-    if (!$res) {
+    $offer = isset($_POST['offer']) ? $_POST['offer'] : '';
+    $responseMessage = isset($_POST['message']) ? trim($_POST['message']) : '';
 
-        die(' There was an error with query' . $db->error);
+    if ($offer !== 'accept' && $offer !== 'reject') {
+        $responseErrors[] = 'Please choose whether to accept or reject the offer.';
+    }
+    if ($responseMessage === '') {
+        $responseErrors[] = 'Please include a message for the tourist.';
+    } elseif (strlen($responseMessage) > 2000) {
+        $responseErrors[] = 'Your message must be 2000 characters or fewer.';
+    }
 
+    if (empty($responseErrors)) {
+        $bookingSaved = true;
+        if ($offer === 'accept') {
+            $bookingSaved = db_exec(
+                $db,
+                'INSERT INTO tours (touristId, guideId, tourDate, place, acceptedOn) VALUES (?, ?, ?, ?, NOW())',
+                array($touristID, $guideID, $bookDate, $place)
+            );
+        }
+        if (!$bookingSaved) {
+            $responseErrors[] = 'There was a problem saving the tour. Please try again.';
+        } else {
+            $to = $email;
+            $subject = "Tourby: Response from your guide";
+            $txt = "Hi,\nYour potential tour guide has sent you a message. Please view the following message from the tourist who booked you:\n" . $responseMessage;
+            $headers = "From: " . $gemail;
+            mail($to, $subject, $txt, $headers);
+            $responseSent = true;
+        }
     }
 }
-    $to = $email;
-    $subject = "Tourby: Response from your guide";
-    $txt = "Hi,
-Your potential tour guide has sent you a message.Please view the following message from the tourist who booked you:
-" . $_POST['message'];
-    $headers = "From: ".$gemail;
-
-    mail($to, $subject, $txt, $headers);
-echo"<h1> Your response has been successfully sent</h1>";
-return;
-}
-
 
 echo '
 
