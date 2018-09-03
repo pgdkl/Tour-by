@@ -71,34 +71,31 @@ if (isset($_POST['submit'])) {
     }
 }
 
-echo '
-
-<html>
-<head>
-    <title> Confirmation</title>
-</head>
-<body>
-<h1 align="center">Tour Confirmation </h1>
-<div class="container">
- <div class="row">
- Tourist\'s name: ' . $tourist['first_name']." ".$tourist['last_name'] . '
- 
- <br/>Proposed Date: '.$_GET['bD'].'
- 
-<form method="post" action="">
-    <p name="email">Tourist\'s email: ' . $email . '</p>
-    <label for="message">Your response:</label><br/>
-    <textarea class="materialize-textarea"  name="message"></textarea> <br/><br/><br/>
-    <input name="offer" type="radio" id="ac" value="accept"/>
-      <label for="ac">Accept Offer</label>
-<input name="offer" type="radio" id="rj" value="reject"/>
-      <label for="rj">Reject Offer</label>
-    <br/>
-    
-    <input class="btn"type="submit" name="submit" value="Send">
-</form>
-</div>
-</div>
-</body>
-</html>'
 ?>
+<div class="container">
+    <h1>Tour confirmation</h1>
+    <?php if ($responseSent): ?>
+        <p class="success">Your response has been successfully sent.</p>
+        <a class="btn teal" href="getplaces.php">Back to destinations</a>
+    <?php else: ?>
+        <?php if (!empty($responseErrors)): ?>
+            <div class="error">
+                <?php foreach ($responseErrors as $error): ?>
+                    <p><?php echo e($error); ?></p>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+        <p><strong>Tourist:</strong> <?php echo e($touristName); ?> (<?php echo e($email); ?>)</p>
+        <p><strong>Proposed date:</strong> <?php echo e($bookDate); ?></p>
+        <p><strong>Destination:</strong> <?php echo e(place_label($place)); ?></p>
+        <form method="post" action="">
+            <label for="message">Your response</label>
+            <textarea class="materialize-textarea" id="message" name="message" rows="8" cols="50" maxlength="2000" required><?php echo e($responseMessage); ?></textarea>
+            <p>
+                <label><input name="offer" type="radio" id="ac" value="accept" required> Accept offer</label>
+                <label><input name="offer" type="radio" id="rj" value="reject"> Reject offer</label>
+            </p>
+            <button class="btn" type="submit" name="submit" value="1">Send response</button>
+        </form>
+    <?php endif; ?>
+</div>
