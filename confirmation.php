@@ -62,11 +62,19 @@ if (isset($_POST['submit'])) {
             $responseErrors[] = 'There was a problem saving the tour. Please try again.';
         } else {
             $to = $email;
-            $subject = "Tourby: Response from your guide";
-            $txt = "Hi,\nYour potential tour guide has sent you a message. Please view the following message from the tourist who booked you:\n" . $responseMessage;
-            $headers = "From: " . $gemail;
-            mail($to, $subject, $txt, $headers);
-            $responseSent = true;
+            $subject = "Tour'by: Response from your guide";
+            $txt = "Hi " . $touristName . ",\n\n"
+                . $guideName . " has responded to your tour request for " . place_label($place) . " on " . $bookDate . ".\n\n"
+                . "Message:\n" . $responseMessage . "\n\n"
+                . ($offer === 'accept' ? "The tour has been accepted and added to your tours.\n" : "The request was declined.\n");
+            $headers = "From: Tour'by <" . $gemail . ">\r\n"
+                . "Reply-To: " . $gemail . "\r\n"
+                . "Content-Type: text/plain; charset=UTF-8\r\n";
+            if (@mail($to, $subject, $txt, $headers)) {
+                $responseSent = true;
+            } else {
+                $responseErrors[] = 'The response was saved, but the email notification could not be sent.';
+            }
         }
     }
 }
