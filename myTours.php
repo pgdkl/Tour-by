@@ -1,33 +1,14 @@
-<html>
-<title>My tours</title>
-
 <?php
-/**
- * Created by PhpStorm.
- * User: test
- * Date: 3/27/2017
- * Time: 11:32 PM
- */
-session_start();
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/places.php';
+
+require_login();
 include 'header.php';
-include 'config.php';
+require_once __DIR__ . '/config.php';
 include 'navbar.php';
 
-function loadTable($arr)
-{
-    if ($arr == 'geo') {
-        return "Johnson Geo Center";
-    } else if ($arr == 'signalhill') {
-        return "Signal Hill";
-
-    } else if ($arr == 'capespear') {
-        return "Cape Spear";
-    }
-}
-
-$s = $_SESSION['sessData'];
-
-$requested = $s['userID'];
+$requested = current_user_id();
 $sql = "SELECT tours.tourDate,tours.acceptedOn,tours.guideId, tours.place,tours.tour_number, users.first_name,users.last_name\n"
     . " FROM tours\n"
     . "\n"
@@ -45,6 +26,8 @@ if($result->num_rows==0){
     return;
 }
 ?>
+<html>
+<title>My tours</title>
 
 <body>
 <h1 align="center">My Tours</h1>
@@ -66,7 +49,7 @@ if($result->num_rows==0){
             while ($row = $result->fetch_assoc()) {
 
             $link= "review.php?guide=".$row['guideId']."&tour=".$row['tour_number'];
-                echo "<tr><td>" . $row['tour_number'] . "</td><td>" . loadTable($row['place']) . " </td><td>" . $row['first_name'] . " " . $row['last_name'] . "<br/><a href=".$link. " class=' button button5' >Write Review</button> </td><td>" . $row['tourDate'] . " </td><td>" . $row['acceptedOn'] . " </td></tr>";
+                echo "<tr><td>" . $row['tour_number'] . "</td><td>" . place_label($row['place']) . " </td><td>" . $row['first_name'] . " " . $row['last_name'] . "<br/><a href=".$link. " class=' button button5' >Write Review</button> </td><td>" . $row['tourDate'] . " </td><td>" . $row['acceptedOn'] . " </td></tr>";
             }
         }
         ?>
