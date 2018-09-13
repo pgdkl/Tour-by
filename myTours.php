@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/places.php';
+require_once __DIR__ . '/includes/db.php';
 
 require_login();
 include 'header.php';
@@ -9,21 +10,20 @@ require_once __DIR__ . '/config.php';
 include 'navbar.php';
 
 $requested = current_user_id();
-$sql = "SELECT tours.tourDate,tours.acceptedOn,tours.guideId, tours.place,tours.tour_number, users.first_name,users.last_name\n"
-    . " FROM tours\n"
-    . "\n"
-    . "INNER JOIN users ON tours.guideId=users.id\n"
-    . " Where tours.touristId=" . $requested;
-
-if (($result = $db->query($sql)) === FALSE) {// handle errors
-    echo "Error: " . $sql . "<br>" . $db->error;
-}
-if($result->num_rows==0){
-
-    echo '<h4 align="center">You do not have any tours booked.</h4><br>
-<h6 align="center"> Redirecting you to the home page......</h6>';
+$tours = db_all(
+    $db,
+    'SELECT tours.tourDate, tours.acceptedOn, tours.guideId, tours.place, tours.tour_number, users.first_name, users.last_name
+     FROM tours
+     INNER JOIN users ON tours.guideId = users.id
+     WHERE tours.touristId = ?
+     ORDER BY tours.tourDate DESC',
+    array($requested)
+);
+$loadError = ($tours === false);
+if ($loadError) {
+    $tours = array();
+} elseif (empty($tours)) {
     header('Refresh: 3; URL=getplaces.php');
-    return;
 }
 ?>
 <html>
@@ -32,30 +32,36 @@ if($result->num_rows==0){
 <body>
 <h1 align="center">My Tours</h1>
 <div class="container">
+<?php if ($loadError): ?>
+    <p class="error">We could not load your tours right now. Please try again later.</p>
+<?php elseif (empty($tours)): ?>
+    <h4 align="center">You do not have any tours booked.</h4>
+    <h6 align="center">Redirecting you to the home page...</h6>
+<?php else: ?>
     <table class="bordered">
         <thead>
         <tr>
             <th>Tour Number</th>
             <th>Place Name</th>
             <th>Guide Name</th>
-            <th> Tour Date</th>
+            <th>Tour Date</th>
             <th>Tour Confirmed Time</th>
-
         </tr>
         </thead>
         <tbody>
-        <?php
-        if ($result->num_rows > 0) {
-            while ($row = $result->fetch_assoc()) {
-
-            $link= "review.php?guide=".$row['guideId']."&tour=".$row['tour_number'];
-                echo "<tr><td>" . $row['tour_number'] . "</td><td>" . place_label($row['place']) . " </td><td>" . $row['first_name'] . " " . $row['last_name'] . "<br/><a href=".$link. " class=' button button5' >Write Review</button> </td><td>" . $row['tourDate'] . " </td><td>" . $row['acceptedOn'] . " </td></tr>";
-            }
-        }
-        ?>
-
+        <?php foreach ($tours as $row): ?>
+            <?php $link = 'review.php?guide=' . (int)$row['guideId'] . '&tour=' . (int)$row['tour_number']; ?>
+            <tr>
+                <td><?php echo $row['tour_number']; ?></td>
+                <td><?php echo place_label($row['place']); ?></td>
+                <td><?php echo $row['first_name'] . ' ' . $row['last_name']; ?><br><a href="<?php echo htmlspecialchars($link); ?>" class="button button5">Write Review</a></td>
+                <td><?php echo $row['tourDate']; ?></td>
+                <td><?php echo $row['acceptedOn']; ?></td>
+            </tr>
+        <?php endforeach; ?>
         </tbody>
     </table>
+<?php endif; ?>
 </div>
 </body>
 </html>
