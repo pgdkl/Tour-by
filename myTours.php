@@ -50,13 +50,19 @@ if ($loadError) {
         </thead>
         <tbody>
         <?php foreach ($tours as $row): ?>
-            <?php $link = 'review.php?guide=' . (int)$row['guideId'] . '&tour=' . (int)$row['tour_number']; ?>
+            <?php
+            $link = 'review.php?' . http_build_query(array(
+                'guide' => (int)$row['guideId'],
+                'tour' => (int)$row['tour_number'],
+            ));
+            $guideName = trim($row['first_name'] . ' ' . $row['last_name']);
+            ?>
             <tr>
-                <td><?php echo $row['tour_number']; ?></td>
-                <td><?php echo place_label($row['place']); ?></td>
-                <td><?php echo $row['first_name'] . ' ' . $row['last_name']; ?><br><a href="<?php echo htmlspecialchars($link); ?>" class="button button5">Write Review</a></td>
-                <td><?php echo $row['tourDate']; ?></td>
-                <td><?php echo $row['acceptedOn']; ?></td>
+                <td><?php echo e($row['tour_number']); ?></td>
+                <td><?php echo e(place_label($row['place'])); ?></td>
+                <td><?php echo e($guideName); ?><br><a href="<?php echo e($link); ?>" class="button button5">Write Review</a></td>
+                <td><?php echo e($row['tourDate']); ?></td>
+                <td><?php echo e($row['acceptedOn'] !== null && $row['acceptedOn'] !== '' ? $row['acceptedOn'] : 'Pending confirmation'); ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
