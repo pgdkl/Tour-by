@@ -22,8 +22,6 @@ $tours = db_all(
 $loadError = ($tours === false);
 if ($loadError) {
     $tours = array();
-} elseif (empty($tours)) {
-    header('Refresh: 3; URL=getplaces.php');
 }
 ?>
 <html>
@@ -35,8 +33,11 @@ if ($loadError) {
 <?php if ($loadError): ?>
     <p class="error">We could not load your tours right now. Please try again later.</p>
 <?php elseif (empty($tours)): ?>
-    <h4 align="center">You do not have any tours booked.</h4>
-    <h6 align="center">Redirecting you to the home page...</h6>
+    <div class="empty-state">
+        <h4>You do not have any tours booked yet.</h4>
+        <p>Browse destinations and hire a local guide to get started.</p>
+        <a class="btn teal" href="getplaces.php">Find a guide</a>
+    </div>
 <?php else: ?>
     <table class="bordered">
         <thead>
