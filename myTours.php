@@ -12,7 +12,7 @@ include 'navbar.php';
 $requested = current_user_id();
 $tours = db_all(
     $db,
-    'SELECT tours.tourDate, tours.acceptedOn, tours.guideId, tours.place, tours.tour_number, users.first_name, users.last_name
+    'SELECT tours.tourDate, tours.acceptedOn, tours.guideId, tours.place, tours.tour_number, tours.review, users.first_name, users.last_name
      FROM tours
      INNER JOIN users ON tours.guideId = users.id
      WHERE tours.touristId = ?
@@ -42,11 +42,12 @@ if ($loadError) {
     <table class="bordered">
         <thead>
         <tr>
-            <th>Tour Number</th>
-            <th>Place Name</th>
-            <th>Guide Name</th>
-            <th>Tour Date</th>
-            <th>Tour Confirmed Time</th>
+            <th scope="col">Tour Number</th>
+            <th scope="col">Place Name</th>
+            <th scope="col">Guide Name</th>
+            <th scope="col">Tour Date</th>
+            <th scope="col">Tour Confirmed Time</th>
+            <th scope="col">Review</th>
         </tr>
         </thead>
         <tbody>
@@ -61,9 +62,16 @@ if ($loadError) {
             <tr>
                 <td><?php echo e($row['tour_number']); ?></td>
                 <td><?php echo e(place_label($row['place'])); ?></td>
-                <td><?php echo e($guideName); ?><br><a href="<?php echo e($link); ?>" class="button button5">Write Review</a></td>
+                <td><?php echo e($guideName); ?></td>
                 <td><?php echo e($row['tourDate']); ?></td>
                 <td><?php echo e($row['acceptedOn'] !== null && $row['acceptedOn'] !== '' ? $row['acceptedOn'] : 'Pending confirmation'); ?></td>
+                <td>
+                    <?php if (!empty($row['review'])): ?>
+                        <span class="review-done">Reviewed</span>
+                    <?php else: ?>
+                        <a href="<?php echo e($link); ?>" class="button button5">Write Review</a>
+                    <?php endif; ?>
+                </td>
             </tr>
         <?php endforeach; ?>
         </tbody>
