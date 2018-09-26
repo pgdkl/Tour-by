@@ -15,19 +15,13 @@
 
  */
 var counter = 0;
-var cookies = document.cookie.split(";").map(function (el) {
-    return el.split("=");
-}).reduce(function (prev, cur) {
-    prev[cur[0]] = cur[1];
-    return prev
-}, {});
-
-var guideId = cookies["guideIdForReview"];
 
 function loadAll(loadedFrom, tournumber) {
     var tourno = tournumber;
     var once = false;
     var commentBox = document.getElementById('comment');
+    var container = document.getElementById('commentSection');
+    var guideId = container ? container.getAttribute('data-guide-id') : '';
 //if loadedFrom is 0, it was loaded while loading the page, so set the counter to 0
 
 

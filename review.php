@@ -4,13 +4,12 @@ error_reporting(0);
 $tourno;
 $value;
 if (isset($_GET['tour']) && isset($_GET['guide'])) {
-    $value = $_GET['guide'];
-    $tourno = $_GET['tour'];
+    $value = (int)$_GET['guide'];
+    $tourno = (int)$_GET['tour'];
 }
 else{
-    $value=$_SESSION['viewValue'];
+    $value = (int)$_SESSION['viewValue'];
 }
-setcookie("guideIdForReview", $value);
 
 ?>
 <html>
@@ -25,7 +24,7 @@ setcookie("guideIdForReview", $value);
 <div class="container">
     <h5>Reviews</h5>
 
-    <div id="commentSection">
+    <div id="commentSection" data-guide-id="<?php echo $value; ?>">
     </div>
 <?php if(isset($_GET['tour'])){
 echo'
