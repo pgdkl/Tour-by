@@ -96,4 +96,6 @@ $rateLabel = ($rate !== null && $rate !== '') ? '$' . number_format((float)$rate
     </div>
 
     <?php
-include 'review.php';?>
+define('TOURBY_PROFILE_PAGE', true);
+include 'review.php';
+?>

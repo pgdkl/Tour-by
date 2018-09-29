@@ -1,16 +1,17 @@
 <?php
-include_once 'navbar.php';
-error_reporting(0);
-$tourno;
-$value;
-if (isset($_GET['tour']) && isset($_GET['guide'])) {
-    $value = (int)$_GET['guide'];
-    $tourno = (int)$_GET['tour'];
-}
-else{
-    $value = (int)$_SESSION['viewValue'];
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+
+if (!defined('TOURBY_PROFILE_PAGE')) {
+    require_login();
+    include 'navbar.php';
 }
 
+$value = isset($_GET['guide']) ? (int)$_GET['guide'] : 0;
+if ($value <= 0 && !empty($_SESSION['viewValue'])) {
+    $value = (int)$_SESSION['viewValue'];
+}
+$tourno = isset($_GET['tour']) ? (int)$_GET['tour'] : 0;
 ?>
 <html>
 <head>
