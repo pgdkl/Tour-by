@@ -1,60 +1,91 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: test
- * Date: 3/27/2017
- * Time: 9:45 PM
- */
-include 'config.php';
-$requested;
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/helpers.php';
+require_once __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/config.php';
 
-    if (isset($_POST['command'])) {// if 'id' is set
-        $requested = $_POST['command'];//get the id
+function review_fetch_rows(mysqli $db, $guideId)
+{
+    return db_all(
+        $db,
+        'SELECT tours.tourDate, tours.tour_number, tours.review, users.first_name, users.last_name
+         FROM tours
+         INNER JOIN users ON tours.touristId = users.id
+         WHERE tours.guideId = ? AND tours.review IS NOT NULL AND tours.review <> ""
+         LIMIT 30',
+        array($guideId)
+    );
+}
 
+header('Content-Type: application/json; charset=utf-8');
+
+if (!is_logged_in()) {
+    http_response_code(401);
+    echo json_encode('Please log in to continue.');
+    exit;
+}
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode('POST requests only.');
+    exit;
+}
+
+$guideId = isset($_POST['command']) ? (int)$_POST['command'] : 0;
+if ($guideId <= 0) {
+    http_response_code(400);
+    echo json_encode('A valid guide id is required.');
+    exit;
+}
+
+if (isset($_POST['comment']) || isset($_POST['tournum'])) {
+    $tourNo = isset($_POST['tournum']) ? (int)$_POST['tournum'] : 0;
+    $comment = isset($_POST['comment']) ? trim($_POST['comment']) : '';
+    if ($tourNo <= 0) {
+        http_response_code(400);
+        echo json_encode('A valid tour is required.');
+        exit;
     }
-
-    if (isset($_POST['comment']) && isset($_POST['tournum'])) {
-        $tourNo = $_POST['tournum'];
-        $retreivedComment = $_POST['comment'];
-        $insertQuery = "UPDATE tours SET review = \"" . $retreivedComment . "\"WHERE tour_number = " . $tourNo;
-        if ($db->query($insertQuery) === FALSE) {// handle errors
-            echo "Error: " . $insertQuery . "<br>" . $db->error;
-        }
-
+    if ($comment === '') {
+        http_response_code(400);
+        echo json_encode('Please write a review before posting.');
+        exit;
+    }
+    if (strlen($comment) > 1000) {
+        http_response_code(400);
+        echo json_encode('Your review must be 1000 characters or fewer.');
+        exit;
+    }
+    $saved = db_exec(
+        $db,
+        'UPDATE tours SET review = ? WHERE tour_number = ? AND touristId = ?',
+        array($comment, $tourNo, current_user_id())
+    );
+    if (!$saved) {
+        http_response_code(500);
+        echo json_encode('Your review could not be saved. Please try again.');
+        exit;
     }
 }
-$sql = "SELECT tours.tourDate, tours.tour_number, users.first_name,users.last_name,tours.review\n"
-    . " FROM tours\n"
-    . "\n"
-    . "INNER JOIN users ON tours.touristId=users.id\n"
-    . " Where tours.guideId=" . $requested . " AND tours.review IS NOT NULL LIMIT 0, 30 ";
-if (($result = $db->query($sql)) === FALSE) {// handle errors
-    echo "Error: " . $sql . "<br>" . $db->error;
+
+$rows = review_fetch_rows($db, $guideId);
+if ($rows === false) {
+    http_response_code(500);
+    echo json_encode('Reviews could not be loaded right now.');
+    exit;
 }
-$allComments;
 
+$reviews = array();
+foreach ($rows as $row) {
+    $reviews[] = array(
+        'comment' => $row['review'],
+        'author' => trim($row['first_name'] . ' ' . $row['last_name']),
+        'tourId' => $row['tour_number'],
+        'tourDate' => $row['tourDate'],
+    );
+}
 
-$i = 0;
-//get all the comments in an array
-$allComments = array();
-if ($result->num_rows > 0) {
-    while ($row = $result->fetch_assoc()) {
-        if ($row['review'] != "") {
-            if (!empty($row['review'])) {
-                $obj = (object)array("comment" => $row['review']
-                , "author" => $row['first_name'] . " " . $row['last_name']
-                , "tourId" => $row['tour_number']
-                , "tourDate" => $row['tourDate']);
-                array_push($allComments, $obj);
-            }
-            $i += 1;
-        }
-    }
+if (empty($reviews)) {
+    echo json_encode('No reviews yet!');
 } else {
-    $allComments = "No reviews yet!";
+    echo json_encode($reviews);
 }
-$encodedJson = json_encode($allComments);
-echo $encodedJson;
-
-
