@@ -12,6 +12,7 @@ function review_fetch_rows(mysqli $db, $guideId)
          FROM tours
          INNER JOIN users ON tours.touristId = users.id
          WHERE tours.guideId = ? AND tours.review IS NOT NULL AND tours.review <> ""
+         ORDER BY tours.tour_number DESC
          LIMIT 30',
         array($guideId)
     );
