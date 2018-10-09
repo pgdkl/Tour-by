@@ -1,87 +1,121 @@
-/*
- * Anuj Wagle
- * Std number:201511763
- This method is called  while loading the page first and
- from different buttons like next , prev and sent
+(function () {
+    'use strict';
 
- next button requests for next image and comments
- prev button requests for previous image and comments
- comment button requests to post comment
-
- loadAll(0) is called while loading the page
- loadAll(1) is called when next button is pressed
- loadAll(2) is called when prev button is pressed
- loadAll(3) is called when comment button is pressed
-
- */
-var counter = 0;
-
-function loadAll(loadedFrom, tournumber) {
-    var tourno = tournumber;
-    var once = false;
-    var commentBox = document.getElementById('comment');
-    var container = document.getElementById('commentSection');
-    var guideId = container ? container.getAttribute('data-guide-id') : '';
-//if loadedFrom is 0, it was loaded while loading the page, so set the counter to 0
-
-
-    //url that ajax will request to
-    var url = "getReviews.php?";
-    //adding the id of the picture to be requested in the query
-    var query = "command=" + guideId;
-    //if loadedFrom is 3, it was sent from the comment form, so
-    //add the comment in the query by encoding it.
-    if (loadedFrom == 3) {
-        var comment = commentBox.value;
-        query += "&tournum=" + tourno + "&comment=" + encodeURIComponent(comment);
+    function getContainer() {
+        return document.getElementById('commentSection');
     }
-    // get an AJAX object
-    var xhr = new XMLHttpRequest();
-    xhr.onload = function () {
-        if (xhr.readyState == XMLHttpRequest.DONE) {
-            if (xhr.status == 200 || xhr.status == 400) {
-                console.log(query);// for debugging use
-                var response = xhr.responseText;
-                console.log(response);//for debugging use
 
-                var obj = JSON.parse(response);
-                console.log(obj);//for debugging use
-                //send the json object to the function renderHTMl()
-                // to update the picture and comment field
-                renderHTML(obj);
-            }
-            //if the status is not 200 or 400
-            else {
-                alert("unknown error");
+    function getGuideId() {
+        var container = getContainer();
+        return container ? container.getAttribute('data-guide-id') : '';
+    }
 
-            }
-
+    function renderReviews(reviews) {
+        var container = getContainer();
+        if (!container) {
+            return;
         }
-    };
-
-    xhr.open("POST", url, true);
-    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
-    xhr.send(query);// send the query to url
-}
-
-
-// this function takes the json parsed object and updates the comment and picture field with data
-function renderHTML(indata) {
-    var commentContainer = document.getElementById("commentSection");
-    commentContainer.innerHTML = "";
-    var HTMLstring = "";
-    if (indata == "No reviews yet!") {
-        HTMLstring += "<h4><i> No reviews yet!</i></h4>"
-    }
-    else {
-        //going through the json array to get all the comments in the comment container
-        for (i = 0; i < indata.length; i++) {
-            if (indata[i].comment != "") {
-                HTMLstring += "<blockquote><p>" + indata[i].comment + "</p> <cite><b>" + indata[i].author + "</b><p>Tour #: " + indata[i].tourId + "<span style='padding-left: 20px;'>Tour Date: " + indata[i].tourDate + "</span></p></cite></blockquote> ";
+        container.innerHTML = '';
+        if (reviews === 'No reviews yet!' || !Array.isArray(reviews) || reviews.length === 0) {
+            var empty = document.createElement('h4');
+            empty.className = 'review-empty';
+            var italic = document.createElement('i');
+            italic.textContent = 'No reviews yet!';
+            empty.appendChild(italic);
+            container.appendChild(empty);
+            return;
+        }
+        reviews.forEach(function (review) {
+            if (!review || !review.comment) {
+                return;
             }
+            var blockquote = document.createElement('blockquote');
+            blockquote.className = 'review-item';
+            var text = document.createElement('p');
+            text.textContent = review.comment;
+            var cite = document.createElement('cite');
+            var author = document.createElement('b');
+            author.textContent = review.author || 'Tourist';
+            cite.appendChild(author);
+            var meta = document.createElement('p');
+            meta.className = 'review-meta';
+            meta.textContent = 'Tour #' + (review.tourId || '-') + ' \u00b7 Tour date: ' + (review.tourDate || '-');
+            cite.appendChild(meta);
+            blockquote.appendChild(text);
+            blockquote.appendChild(cite);
+            container.appendChild(blockquote);
+        });
+    }
+
+    function parseResponse(xhr) {
+        try {
+            return JSON.parse(xhr.responseText);
+        } catch (e) {
+            return null;
         }
     }
-    commentContainer.insertAdjacentHTML('beforeend', HTMLstring);
 
-}
-//load the first image and its comment while loading the page
+    function handleResponse(xhr) {
+        var data = parseResponse(xhr);
+        if (data && data.error) {
+            renderReviews([]);
+            return false;
+        }
+        renderReviews(data && data.reviews ? data.reviews : data);
+        return true;
+    }
+
+    function loadReviews() {
+        if (!getContainer()) {
+            return;
+        }
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'getReviews.php', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.onload = function () {
+            handleResponse(xhr);
+        };
+        xhr.send('command=' + encodeURIComponent(getGuideId()));
+    }
+
+    function submitReview() {
+        var container = getContainer();
+        var textarea = document.getElementById('comment');
+        if (!container || !textarea) {
+            return;
+        }
+        var body = 'command=' + encodeURIComponent(getGuideId())
+            + '&tournum=' + encodeURIComponent(container.getAttribute('data-tour-id'))
+            + '&comment=' + encodeURIComponent(textarea.value);
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', 'getReviews.php', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.onload = function () {
+            handleResponse(xhr);
+        };
+        xhr.send(body);
+    }
+
+    function init() {
+        var container = getContainer();
+        if (!container) {
+            return;
+        }
+        var button = document.getElementById('submitReview');
+        if (button) {
+            button.addEventListener('click', function (event) {
+                event.preventDefault();
+                submitReview();
+            });
+        }
+        loadReviews();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();

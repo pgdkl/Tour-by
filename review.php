@@ -7,39 +7,24 @@ if (!defined('TOURBY_PROFILE_PAGE')) {
     include 'navbar.php';
 }
 
-$value = isset($_GET['guide']) ? (int)$_GET['guide'] : 0;
-if ($value <= 0 && !empty($_SESSION['viewValue'])) {
-    $value = (int)$_SESSION['viewValue'];
+$guideId = isset($_GET['guide']) ? (int)$_GET['guide'] : 0;
+if ($guideId <= 0 && !empty($_SESSION['viewValue'])) {
+    $guideId = (int)$_SESSION['viewValue'];
 }
-$tourno = isset($_GET['tour']) ? (int)$_GET['tour'] : 0;
+$tourId = isset($_GET['tour']) ? (int)$_GET['tour'] : 0;
 ?>
-<html>
-<head>
-    <?php //include 'header.php';?>
-
-    <script src="js/getReviews.js">
-    </script>
-
-</head>
-<body>
-<div class="container">
-    <h5>Reviews</h5>
-
-    <div id="commentSection" data-guide-id="<?php echo $value; ?>">
+<section class="reviews" aria-labelledby="reviews-heading">
+    <div class="container">
+        <h5 id="reviews-heading">Reviews</h5>
+        <div id="commentSection" data-guide-id="<?php echo e($guideId); ?>" data-tour-id="<?php echo e($tourId); ?>">
+        </div>
+        <?php if ($tourId > 0): ?>
+            <div class="review-form">
+                <label for="comment">Write a review</label>
+                <textarea id="comment" name="comment" rows="4" maxlength="1000" placeholder="Share your experience with this guide..."></textarea>
+                <button class="button button5" type="button" id="submitReview">Post review</button>
+            </div>
+        <?php endif; ?>
     </div>
-<?php if(isset($_GET['tour'])){
-echo'
-    <div class="styled-input wide">
-          <textarea id="comment"></textarea>
-
-          <label>Write a review</label>
-
-          <span></span></div>
-    <button class="button button5" onclick="loadAll(3,'. $tourno.' ); return false;">POST</button>';}?>
-</div>
-<script>
-    loadAll(0, 0);
-
-</script>
-</body>
-</html>
+</section>
+<script src="js/getReviews.js"></script>
