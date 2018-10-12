@@ -4,6 +4,15 @@ require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/config.php';
 
+header('Content-Type: application/json; charset=utf-8');
+
+function review_respond($status, array $payload)
+{
+    http_response_code($status);
+    echo json_encode($payload);
+    exit;
+}
+
 function review_fetch_rows(mysqli $db, $guideId)
 {
     return db_all(
@@ -18,43 +27,29 @@ function review_fetch_rows(mysqli $db, $guideId)
     );
 }
 
-header('Content-Type: application/json; charset=utf-8');
-
 if (!is_logged_in()) {
-    http_response_code(401);
-    echo json_encode('Please log in to continue.');
-    exit;
+    review_respond(401, array('error' => 'Please log in to continue.'));
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode('POST requests only.');
-    exit;
+    review_respond(405, array('error' => 'POST requests only.'));
 }
 
 $guideId = isset($_POST['command']) ? (int)$_POST['command'] : 0;
 if ($guideId <= 0) {
-    http_response_code(400);
-    echo json_encode('A valid guide id is required.');
-    exit;
+    review_respond(400, array('error' => 'A valid guide id is required.'));
 }
 
 if (isset($_POST['comment']) || isset($_POST['tournum'])) {
     $tourNo = isset($_POST['tournum']) ? (int)$_POST['tournum'] : 0;
     $comment = isset($_POST['comment']) ? trim($_POST['comment']) : '';
     if ($tourNo <= 0) {
-        http_response_code(400);
-        echo json_encode('A valid tour is required.');
-        exit;
+        review_respond(400, array('error' => 'A valid tour is required.'));
     }
     if ($comment === '') {
-        http_response_code(400);
-        echo json_encode('Please write a review before posting.');
-        exit;
+        review_respond(400, array('error' => 'Please write a review before posting.'));
     }
     if (strlen($comment) > 1000) {
-        http_response_code(400);
-        echo json_encode('Your review must be 1000 characters or fewer.');
-        exit;
+        review_respond(400, array('error' => 'Your review must be 1000 characters or fewer.'));
     }
     $saved = db_exec(
         $db,
@@ -62,17 +57,13 @@ if (isset($_POST['comment']) || isset($_POST['tournum'])) {
         array($comment, $tourNo, current_user_id())
     );
     if (!$saved) {
-        http_response_code(500);
-        echo json_encode('Your review could not be saved. Please try again.');
-        exit;
+        review_respond(500, array('error' => 'Your review could not be saved. Please try again.'));
     }
 }
 
 $rows = review_fetch_rows($db, $guideId);
 if ($rows === false) {
-    http_response_code(500);
-    echo json_encode('Reviews could not be loaded right now.');
-    exit;
+    review_respond(500, array('error' => 'Reviews could not be loaded right now.'));
 }
 
 $reviews = array();
@@ -85,8 +76,4 @@ foreach ($rows as $row) {
     );
 }
 
-if (empty($reviews)) {
-    echo json_encode('No reviews yet!');
-} else {
-    echo json_encode($reviews);
-}
+review_respond(200, array('reviews' => $reviews));
