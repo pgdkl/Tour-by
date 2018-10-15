@@ -10,6 +10,28 @@
         return container ? container.getAttribute('data-guide-id') : '';
     }
 
+    function setStatus(message, isError) {
+        var container = getContainer();
+        if (!container) {
+            return;
+        }
+        var status = document.getElementById('reviewStatus');
+        if (!message) {
+            if (status) {
+                status.textContent = '';
+            }
+            return;
+        }
+        if (!status) {
+            status = document.createElement('p');
+            status.id = 'reviewStatus';
+            status.setAttribute('role', 'status');
+            container.parentNode.insertBefore(status, container);
+        }
+        status.className = isError ? 'error' : 'form-hint';
+        status.textContent = message;
+    }
+
     function renderReviews(reviews) {
         var container = getContainer();
         if (!container) {
@@ -57,10 +79,11 @@
 
     function handleResponse(xhr) {
         var data = parseResponse(xhr);
-        if (data && data.error) {
-            renderReviews([]);
+        if (xhr.status < 200 || xhr.status >= 300 || data === null || data.error) {
+            setStatus((data && data.error) || 'Something went wrong. Please try again later.', true);
             return false;
         }
+        setStatus('', false);
         renderReviews(data && data.reviews ? data.reviews : data);
         return true;
     }
@@ -69,12 +92,16 @@
         if (!getContainer()) {
             return;
         }
+        setStatus('Loading reviews...', false);
         var xhr = new XMLHttpRequest();
         xhr.open('POST', 'getReviews.php', true);
         xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
         xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
         xhr.onload = function () {
             handleResponse(xhr);
+        };
+        xhr.onerror = function () {
+            setStatus('Reviews could not be loaded right now. Please try again later.', true);
         };
         xhr.send('command=' + encodeURIComponent(getGuideId()));
     }
@@ -94,6 +121,9 @@
         xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
         xhr.onload = function () {
             handleResponse(xhr);
+        };
+        xhr.onerror = function () {
+            setStatus('Your review could not be posted right now. Please try again.', true);
         };
         xhr.send(body);
     }
