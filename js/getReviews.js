@@ -112,15 +112,29 @@
         if (!container || !textarea) {
             return;
         }
+        var comment = textarea.value.trim();
+        if (comment === '') {
+            setStatus('Please write a short review before posting.', true);
+            textarea.focus();
+            return;
+        }
+        if (comment.length > 1000) {
+            setStatus('Your review must be 1000 characters or fewer.', true);
+            textarea.focus();
+            return;
+        }
         var body = 'command=' + encodeURIComponent(getGuideId())
             + '&tournum=' + encodeURIComponent(container.getAttribute('data-tour-id'))
-            + '&comment=' + encodeURIComponent(textarea.value);
+            + '&comment=' + encodeURIComponent(comment);
         var xhr = new XMLHttpRequest();
         xhr.open('POST', 'getReviews.php', true);
         xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
         xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
         xhr.onload = function () {
-            handleResponse(xhr);
+            if (handleResponse(xhr)) {
+                textarea.value = '';
+                setStatus('Thanks! Your review has been posted.', false);
+            }
         };
         xhr.onerror = function () {
             setStatus('Your review could not be posted right now. Please try again.', true);
