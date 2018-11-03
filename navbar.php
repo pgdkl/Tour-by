@@ -7,12 +7,14 @@ include_once 'header.php'; ?>
             <img class="responsive-img" style="padding-top: 5px;" height="100" width="100" src="img/logowhite.png" alt="Tour'by home">
         </a>
         <ul class="right hide-on-med-and-down">
-            <li><a href="myTours.php">Manage Tours</a></li>
+            <li><a href="getplaces.php">Destinations</a></li>
+            <li><a href="myTours.php">My Tours</a></li>
             <li><a href="touristAccount.php?logoutSubmit=1" class="logout">Logout</a></li>
         </ul>
 
-        <ul id="nav-mobile" class="side-nav">
-            <li><a href="myTours.php">Manage Tours</a></li>
+        <ul id="nav-mobile" class="side-nav" aria-label="Mobile navigation">
+            <li><a href="getplaces.php">Destinations</a></li>
+            <li><a href="myTours.php">My Tours</a></li>
             <li><a href="touristAccount.php?logoutSubmit=1" class="logout">Logout</a></li>
         </ul>
         <a href="#" data-activates="nav-mobile" class="button-collapse" aria-label="Open navigation menu">
@@ -20,3 +22,8 @@ include_once 'header.php'; ?>
         </a>
     </div>
 </nav>
+<script>
+    $(document).ready(function () {
+        $('.button-collapse').sideNav();
+    });
+</script>
