@@ -17,7 +17,7 @@ $flash = take_flash();
 </head>
 <body>
   <div class="header">
-    <img src="css/img/logowhite.png" alt="Tour'by logo" />
+    <img src="img/logowhite.png" alt="Tour'by logo" />
   </div>
   <div class="loginContainer">
     <h2>Login</h2>

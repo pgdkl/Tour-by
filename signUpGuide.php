@@ -15,7 +15,7 @@ $flash = take_flash();
 <body>
 
 <div class="header">
-    <img src="css/img/logowhite.png" alt="Tour'by logo" />
+    <img src="img/logowhite.png" alt="Tour'by logo" />
 </div>
 
 <h3 style="color:white;text-align:center">Fill in the form below to meet tourists looking for guides like you!</h3>

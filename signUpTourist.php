@@ -14,7 +14,7 @@ $flash = take_flash();
 </head>
 <body>
   <div class="header">
-    <img src="css/img/logowhite.png" alt="Tour'by logo" />
+    <img src="img/logowhite.png" alt="Tour'by logo" />
   </div>
 <h3 style="color:white;text-align:center">Fill in the form below to meet the best guides in St. John's!</h3>
 	<div class="regloginContainer">
