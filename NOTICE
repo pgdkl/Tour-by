@@ -1,0 +1,42 @@
+Tour'by - Third-Party Notices
+=============================
+
+Tour'by was written by Prasanga Dhakal, Anuj, and Ray (see README.md). It
+bundles or loads the following third-party components. All trademarks and
+copyrights belong to their respective owners.
+
+Materialize CSS and JavaScript v0.98.0
+--------------------------------------
+Bundled files:
+  css/materialize.css
+  css/materialize.min.css
+  js/materialize.js
+  js/materialize.min.js
+
+License: MIT
+  File headers: Copyright 2014-2015 Materialize
+  Root LICENSE file: Copyright (c) 2014-2017 Materialize
+
+Materialize includes or adapts other open-source components (for example
+Waves, pickadate.js, and jQuery Easing). Their notices appear in the file
+headers and remain subject to their respective licenses.
+
+jQuery 2.1.1
+------------
+Loaded at runtime from https://code.jquery.com/jquery-2.1.1.min.js in
+header.php; not bundled in this repository.
+License: MIT (jQuery Foundation).
+
+Google Fonts, Material Icons, and Roboto
+----------------------------------------
+header.php loads the Material Icons stylesheet from fonts.googleapis.com:
+  https://fonts.googleapis.com/icon?family=Material+Icons
+Roboto font files ship locally in fonts/roboto/ and are referenced by
+css/materialize.css. Refer to Google Fonts for the font licensing terms.
+
+Images and photos
+-----------------
+Images in img/ and css/img/ are project assets unless otherwise noted. Some
+files appear to originate from third-party or stock sources. Verify
+attribution and licensing for each image before redistributing the project
+or using it publicly.
