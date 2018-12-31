@@ -26,9 +26,26 @@ export TOURBY_DB_NAME=tourby
 php -S localhost:8000
 ```
 
+## Clean install
+
+1. Create the database and import the schema:
+
+   ```bash
+   mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS db_weguide CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+   mysql -u root -p db_weguide < database/schema.sql
+   ```
+
+2. Optionally load demo data (five fictional accounts with `@example.com` addresses; the demo password is `tourby-demo`):
+
+   ```bash
+   mysql -u root -p db_weguide < database/seed.sql
+   ```
+
+3. Export the `TOURBY_DB_*` variables shown above (or edit `config.php`) and start the app with `php -S localhost:8000`.
+
 ## Database tables
 
-The application expects three tables. The columns below are the ones referenced by the PHP code.
+The application expects three tables. The columns below are the ones referenced by the PHP code; `database/schema.sql` is the canonical definition.
 
 ### `users`
 
@@ -37,7 +54,7 @@ The application expects three tables. The columns below are the ones referenced 
 | `id` | Primary key, referenced by `tours`, `servedplaces`, and sessions |
 | `first_name`, `last_name` | Displayed on dashboards, profiles, and tour lists |
 | `email` | Login identifier (must be unique) |
-| `password` | Password hash; the account scripts use MD5, while `register.php` uses SHA-256 |
+| `password` | Password hash created with `password_hash()`; legacy MD5 hashes are verified and upgraded on the next login (`register.php` uses SHA-256) |
 | `type` | Account type: `tourist` or `guide` |
 | `status` | Login requires `1` for active accounts |
 | `rate` | Guide's rate |
@@ -76,3 +93,5 @@ php -S localhost:8000
 ```
 
 Then open <http://localhost:8000>. Guide profile photos are uploaded to the `img/` directory, which must be writable by the web server.
+
+Run `./scripts/lint.sh` to check the PHP syntax of every project file. See `docs/DEPLOYMENT.md` and `docs/TESTING.md` for production and manual QA guidance.
